@@ -2,7 +2,8 @@
 
 **An AI tutor for beginners learning Real Analysis, explained in plain words.**
 
-![Proof Coach cover](docs/cover.png)
+<img width="1670" height="941" alt="image" src="https://github.com/user-attachments/assets/205decf8-8b9b-45ad-a19f-dda82798bc17" />
+
 
 **Try it:** [proof-coach.proofcoach.workers.dev](https://proof-coach.proofcoach.workers.dev)
 The app is in testing and asks for an access code. You can find it in my LinkedIn post, or message me for one.
@@ -95,6 +96,6 @@ The daily limits are in `wrangler.jsonc`. [SETUP.md](SETUP.md) has step-by-step 
 
 ## Credits
 
-Designed and directed by Trang ([LinkedIn](https://www.linkedin.com/in/YOUR-PROFILE)). Code written with Claude (Anthropic).
+Designed and directed by Trang ([LinkedIn](https://www.linkedin.com/in/khangtrangjamieson/)). Code written with Claude (Anthropic).
 
 Built with [Claude](https://www.anthropic.com/claude), [Cloudflare Workers](https://workers.cloudflare.com/) and [MathJax](https://www.mathjax.org/).
