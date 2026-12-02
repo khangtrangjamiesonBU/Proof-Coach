@@ -62,7 +62,7 @@ The app is free for testers, so I pay for the AI myself. It has these cost contr
 | Daily cap per tester | 60 AI requests per person per day |
 | Access code | Stops random visitors and bots |
 | Cheaper model for light jobs | Re-explanations and chats run on Haiku |
-| Nudge after 5 "?" clicks | Suggests 🤔 instead, which is cheaper and usually helps more |
+| Nudge after 5 "?" clicks | Suggests 🤔 instead, which usually helps more than another re-explanation |
 
 ## Feedback and research
 

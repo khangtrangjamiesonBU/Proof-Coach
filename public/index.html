@@ -1,0 +1,1985 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Real Analysis Proof Coach</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a graph-paper notebook. One reading column, with formal math and plain words side by side. */
+:root {
+  --paper: #f7f8fb;
+  --sheet: #ffffff;
+  --grid: #e3e8f2;
+  --ink: #1b2340;
+  --ink-soft: #55607d;
+  --rule: #d5dbe8;
+  --accent: #2b4fd8;
+  --accent-ink: #ffffff;
+  --highlight: #fff3b0;
+  --highlight-ink: #3a3110;
+  --good: #1f7a4d;
+  --good-bg: #e3f4ea;
+  --bad: #b3261e;
+  --bad-bg: #fbe7e5;
+  --warn: #8a5a00;
+  --warn-bg: #fdf0d5;
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12162a; --sheet: #1a1f36; --grid: #1e2440; --ink: #e6e9f5; --ink-soft: #a3abc6;
+    --rule: #2e3657; --accent: #8ea6ff; --accent-ink: #0e1330; --highlight: #4a4214; --highlight-ink: #fff6cc;
+    --good: #6fd3a0; --good-bg: #173326; --bad: #ff8f86; --bad-bg: #3a1c1b; --warn: #f3c46b; --warn-bg: #3a2e14;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12162a; --sheet: #1a1f36; --grid: #1e2440; --ink: #e6e9f5; --ink-soft: #a3abc6;
+  --rule: #2e3657; --accent: #8ea6ff; --accent-ink: #0e1330; --highlight: #4a4214; --highlight-ink: #fff6cc;
+  --good: #6fd3a0; --good-bg: #173326; --bad: #ff8f86; --bad-bg: #3a1c1b; --warn: #f3c46b; --warn-bg: #3a2e14;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 16px/1.6 var(--body);
+}
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+.brand { font-family: var(--display); font-size: 1.9rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.brand em { font-style: italic; font-weight: 400; color: var(--accent); }
+.tagline { color: var(--ink-soft); margin: 0; font-size: 0.95rem; }
+h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h2 { font-size: 1.5rem; font-weight: 600; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.prose { max-width: 68ch; }
+.prose p { margin: 0 0 0.8em; }
+.prose p:last-child { margin-bottom: 0; }
+.prose ul { margin: 0 0 0.8em; padding-left: 1.2em; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 0.88rem; }
+
+/* stepper */
+.stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.stepper li { counter-increment: s; border-top: 3px solid var(--rule); padding-top: 8px; font-size: 0.82rem; color: var(--ink-soft); min-width: 0; }
+.stepper li::before { content: counter(s) " "; font-family: var(--mono); font-weight: 500; }
+.stepper li.done { border-color: var(--good); color: var(--ink); }
+.stepper li.now { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+@media (max-width: 640px) { .stepper li span { display: none; } }
+
+/* controls */
+button { font: inherit; cursor: pointer; border-radius: 5px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); padding: 9px 16px; font-weight: 500; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+button.link { border: none; background: none; padding: 4px 0; color: var(--accent); text-decoration: underline; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, textarea:focus-visible, .choice:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+textarea { width: 100%; min-height: 140px; font: 15px/1.5 var(--mono); padding: 12px; border-radius: 5px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); resize: vertical; }
+label { font-weight: 600; font-size: 0.92rem; }
+.preview { border-left: 3px solid var(--rule); padding: 4px 0 4px 14px; min-height: 1.6em; overflow-x: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; }
+.drop { border: 2px dashed var(--rule); border-radius: 6px; padding: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--paper); }
+.drop.over { border-color: var(--accent); background: var(--sheet); }
+.drop img { max-height: 120px; max-width: 100%; border-radius: 4px; border: 1px solid var(--rule); }
+.or { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: 0.85rem; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+.kidgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 720px) { .kidgrid { grid-template-columns: minmax(0, 1fr); } }
+.story { background: var(--highlight); color: var(--highlight-ink); border-radius: 6px; padding: 16px 18px; font-size: 1.05rem; }
+.trybox { border: 1px dashed var(--rule); border-radius: 6px; padding: 16px 18px; background: var(--paper); }
+.words { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.words dt { font-weight: 600; }
+.words dd { margin: 0; }
+@media (max-width: 520px) { .words { grid-template-columns: minmax(0, 1fr); } .words dd { margin-bottom: 8px; } }
+
+/* side-by-side pairs */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.pair > div { padding: 16px 18px; min-width: 0; overflow-x: auto; }
+.pair .formal { background: var(--sheet); }
+.pair .plainside { background: var(--highlight); color: var(--highlight-ink); }
+.pair .tag { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; opacity: 0.75; margin-bottom: 6px; }
+@media (max-width: 720px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+.concept-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.kind { font-family: var(--mono); font-size: 0.75rem; border: 1px solid var(--rule); border-radius: 3px; padding: 1px 6px; color: var(--ink-soft); }
+.why { font-size: 0.93rem; }
+.list { display: flex; flex-direction: column; gap: 20px; }
+.uses { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-soft); }
+
+/* quiz */
+.quizcard { display: flex; flex-direction: column; gap: 14px; }
+.example { font-size: 1.08rem; padding: 18px; border-radius: 6px; overflow-x: auto; }
+.example.math { background: var(--paper); border: 1px dashed var(--rule); }
+.example.plain { background: var(--highlight); color: var(--highlight-ink); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.choice { text-align: left; padding: 12px 14px; }
+.choice.right { background: var(--good-bg); border-color: var(--good); color: var(--ink); }
+.choice.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+.feedback { border-radius: 6px; padding: 14px 16px; }
+.feedback.good { background: var(--good-bg); }
+.feedback.bad { background: var(--bad-bg); }
+.feedback.warn { background: var(--warn-bg); }
+.stats { display: flex; flex-wrap: wrap; gap: 18px; font-variant-numeric: tabular-nums; }
+.stat b { font-family: var(--display); font-size: 1.4rem; display: block; line-height: 1.1; }
+.mastery { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-soft); }
+.pill.ok { background: var(--good-bg); border-color: var(--good); color: var(--ink); }
+.pill.miss { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+.meter { height: 10px; background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); transition: width .4s; }
+@media (prefers-reduced-motion: reduce) { .meter i { transition: none; } .spinner { animation: none !important; } }
+
+/* misc */
+.banner { padding: 12px 16px; border-radius: 6px; background: var(--warn-bg); color: var(--ink); }
+.loading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--ink-soft); }
+.loading > p { flex-basis: 100%; }
+.spinner { width: 18px; height: 18px; border: 2px solid var(--rule); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.saved { display: flex; flex-direction: column; gap: 8px; }
+.saved button { text-align: left; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.attempt { border-top: 1px solid var(--rule); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.helpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gotit { border-radius: 999px; padding: 7px 16px; border-color: var(--good); color: var(--good); font-weight: 600; background: var(--sheet); }
+.iconbtn { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 1.1rem; font-weight: 600; display: inline-grid; place-items: center; background: var(--sheet); color: var(--ink); }
+.helpout { display: flex; flex-direction: column; gap: 10px; }
+.helpout { margin-top: 14px; }
+.helpnote { background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.helpnote textarea { min-height: 96px; }
+.chat { display: flex; flex-direction: column; gap: 8px; }
+.bubble { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; background: var(--sheet); color: var(--ink); min-width: 0; }
+.bubble.me { background: var(--paper); margin-left: 10%; border-bottom-right-radius: 3px; }
+.bubble.tutor { margin-right: 6%; border-bottom-left-radius: 3px; }
+.bubble .who { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--ink-soft); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
+.technique { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 0.9rem; }
+.tchip { font-family: var(--mono); font-size: 0.75rem; padding: 2px 8px; border-radius: 3px; background: var(--accent); color: var(--accent-ink); }
+.tlegend { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.tcard { border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: var(--paper); }
+.tcard.used { border-color: var(--accent); background: var(--sheet); box-shadow: inset 0 3px 0 var(--accent); }
+.tcard h3 { font-size: 1rem; }
+.tcard .usedtag { font-size: 0.72rem; font-weight: 600; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+
+/* guide */
+.toplinks { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+dialog.guide { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+dialog.guide::backdrop { background: rgba(10, 14, 30, 0.45); }
+.guide-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 24px; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.guide-body { padding: 8px 24px 28px; display: flex; flex-direction: column; gap: 4px; }
+.guide-body h3 { margin: 18px 0 6px; }
+.guide-body p, .guide-body ul, .guide-body ol { margin: 0 0 8px; }
+.guide-body ul, .guide-body ol { padding-left: 1.3em; }
+.guide-body li { margin-bottom: 4px; }
+.btntable { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: start; margin: 6px 0 8px; }
+.btntable .iconbtn, .btntable .gotit { pointer-events: none; }
+.welcome { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; counter-reset: w; }
+.welcome li { counter-increment: w; border-top: 3px solid var(--accent); padding-top: 8px; font-size: 0.92rem; min-width: 0; }
+.welcome li::before { content: counter(w); font-family: var(--mono); font-weight: 500; color: var(--accent); margin-right: 6px; }
+@media (max-width: 640px) { .welcome { grid-template-columns: minmax(0, 1fr); } }
+.signin { border: 1px solid var(--accent); border-radius: 6px; background: var(--sheet); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.signin h2 { font-size: 1.25rem; }
+a.btnlink { display: inline-block; text-decoration: none; border-radius: 5px; padding: 9px 16px; font-weight: 500; background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+a.btnlink:hover { filter: brightness(1.08); }
+a.toplink { color: var(--accent); text-decoration: underline; font-weight: 500; padding: 4px 0; }
+.survey { border-color: var(--accent); }
+fieldset.field { border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+fieldset.field legend { font-weight: 600; font-size: 0.95rem; margin-bottom: 8px; padding: 0; }
+.chip.radio { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--rule); background: var(--sheet); cursor: pointer; font-weight: 500; }
+.chip.radio:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.clist { display: flex; flex-direction: column; gap: 12px; }
+.citem { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.cmain { flex: 1 1 320px; min-width: 0; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.signin a.primary { align-self: flex-start; background: var(--accent); color: var(--accent-ink); border-radius: 5px; padding: 9px 16px; font-weight: 500; text-decoration: none; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 class="brand">Proof <em>Coach</em></h1>
+      <p class="tagline">Real Analysis, one problem at a time, explained in plain words.</p>
+    </div>
+    <div class="toplinks">
+      <button id="homeBtn" class="link" hidden>My problems</button>
+      <button id="conceptsBtn" class="link">My concepts</button>
+      <a id="feedbackBtn" class="link toplink" href="#" target="_blank" rel="noopener" hidden>Feedback</a>
+      <button id="guideBtn" class="link">How to use</button>
+    </div>
+  </header>
+  <div id="signin" class="signin" hidden>
+    <h2>Sign in to Claude to use Proof Coach</h2>
+    <p class="prose" style="margin:0">Proof Coach runs on Claude, so you need to be signed in to a Claude account to get explanations. <strong>A free account works</strong>, and signing up takes about a minute. Using the app counts toward your own Claude usage, just like chatting with Claude.</p>
+    <a class="primary" href="https://claude.ai/login" target="_blank" rel="noopener">Sign in or sign up free</a>
+    <p class="muted small" style="margin:0">Then come back and reload this page. Already signed in? The page may need your permission to use Claude: open the page's Permissions menu, allow it, and reload.</p>
+  </div>
+  <ol class="stepper" id="stepper" hidden>
+    <li data-s="explain"><span>Understand it</span></li>
+    <li data-s="quiz"><span>Adaptive quiz</span></li>
+    <li data-s="practice"><span>Warm-up problems</span></li>
+    <li data-s="rebuild"><span>Rebuild the proof</span></li>
+    <li data-s="done"><span>Solved</span></li>
+  </ol>
+  <div id="banner" class="banner" hidden></div>
+  <main id="app"></main>
+</div>
+
+<dialog class="guide" id="guide" aria-labelledby="guideTitle">
+  <div class="guide-head">
+    <h2 id="guideTitle">How to use Proof Coach</h2>
+    <button id="guideClose">Close</button>
+  </div>
+  <div class="guide-body prose" style="max-width:none">
+    <p>Proof Coach is a free tutor for beginners learning Real Analysis, including students who aren't math majors. Give it a problem and it explains it in plain words, shows you which kind of reasoning to use, and walks you through the proof step by step. You can ask questions at every step until it makes sense.</p>
+
+    <h3>Before you start</h3>
+    <ul>
+      <li><strong>No account needed.</strong> The first time you ask for an explanation, type the access code from the post or message where you found the app.</li>
+      <li><strong>The explanations come from Claude</strong>, an AI made by Anthropic. Your problems and answers are sent to it to get explanations, so don't type personal information.</li>
+      <li><strong>There's a daily limit</strong>, because this is a free student project. If you reach it, come back tomorrow. Your work stays saved in this browser.</li>
+      <li><strong>Under 18?</strong> Check with a parent, guardian or teacher before using the app.</li>
+    </ul>
+
+    <h3>1. Give it your problem</h3>
+    <ul>
+      <li><strong>Upload a screenshot</strong> from your homework or textbook, drag the image onto the page, or paste it with Ctrl+V (⌘V on Mac).</li>
+      <li>Or <strong>type it</strong> in words. If you know LaTeX, put math between dollar signs.</li>
+      <li>Or click one of the <strong>examples</strong>.</li>
+    </ul>
+    <p>If you used a screenshot, <strong>check the preview</strong> matches your problem and fix anything misread. One wrong symbol changes the whole problem. Then click <strong>Explain this problem</strong>. It takes about a minute.</p>
+
+    <h3>2. Understand it</h3>
+    <p>You get an everyday story with real numbers (<strong>Picture it</strong>), what the problem wants you to show, a few calculator checks, and every math word decoded.</p>
+
+    <h3>3. See how to reason</h3>
+    <p><strong>How to reason</strong> tells you which kind of proof fits (direct proof, contradiction, contrapositive, induction, or "for every / there exists" proofs), and which clue in the wording gives it away.</p>
+
+    <h3>4. Follow the solution step by step</h3>
+    <p>Each step shows <strong>The math</strong> next to <strong>What it means</strong> in plain words. Under each one:</p>
+    <div class="btntable">
+      <span class="iconbtn" aria-hidden="true">?</span><span><strong>I don't get it.</strong> Explains that part again a different way. Click again for yet another approach.</span>
+      <span class="iconbtn" aria-hidden="true">🤔</span><span><strong>Talk it through.</strong> Explain the idea in your own words and the tutor tells you if you're right, partly right or not quite there, then helps you fix it. You can also ask questions or share doubts.</span>
+      <span class="gotit" aria-hidden="true">Got it</span><span><strong>Mark it understood.</strong> Changed your mind? Click <strong>I have more questions</strong>.</span>
+    </div>
+    <p>Below the steps are all the definitions, axioms, theorems and lemmas the proof uses, formally and in plain words, with why each is needed.</p>
+
+    <h3>5. Practice and prove it yourself</h3>
+    <ol>
+      <li><strong>Adaptive quiz:</strong> spot which concept each example shows, in math or in plain words. Anything you miss comes back later until you get every concept right.</li>
+      <li><strong>Warm-up problems:</strong> easier problems with the same ideas, with hints and feedback.</li>
+      <li><strong>Rebuild the proof:</strong> write the original proof yourself and get it checked.</li>
+    </ol>
+
+    <div id="guideExtras">
+    <h3>6. Keep practising: it adapts to you</h3>
+    <p>The app keeps track of every concept you meet and rates it <strong>New</strong>, <strong>Shaky</strong> or <strong>Solid</strong>, based on what you do: needing <strong>?</strong>, your 🤔 chats, quiz answers and practice results.</p>
+    <ul>
+      <li><strong>Keep practising</strong> gives you new problems aimed at your shaky concepts. Solve one without hints and the next is harder (Warm-up → Same level → Stretch). Skip or struggle and the next is easier. Two hints are there if you need them.</li>
+      <li><strong>Quick lesson</strong> fills a gap: a short explanation of one concept, an example with real numbers, and a one-question check.</li>
+      <li><strong>My concepts</strong> (top of the page) shows all your concepts and ratings. Concepts come back for review after a few days so you don't forget them.</li>
+    </ul>
+    </div>
+
+    <h3>Coming back later</h3>
+    <p>Your problems are saved <strong>in this browser</strong>. Click <strong>My problems</strong> to pick up where you left off. On another device or browser, or after clearing your browser data, they won't be there.</p>
+
+    <h3>Feedback</h3>
+    <p>If you chose to help with feedback, a <strong>Take the 1-minute survey</strong> button appears after each problem, and a <strong>Feedback</strong> link sits at the top of the page. The survey is anonymous and only sent if you submit it.</p>
+    <p><button id="consentChange">Change my feedback choice</button></p>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li><strong>The AI can make mistakes.</strong> If something looks wrong, ask about it with 🤔, and check important work with your teacher or textbook.</li>
+      <li>It works best on <strong>beginner Real Analysis</strong>: sequences, limits, sup and inf, continuity, and basic proofs.</li>
+      <li>It's a <strong>learning aid, not a homework machine</strong>. You learn the most by using 🤔 and rebuilding the proof yourself.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="guide" id="codeBox" style="max-width:420px">
+  <form method="dialog" id="codeForm" style="display:grid;gap:12px">
+    <h2 style="margin:0">Enter the access code</h2>
+    <p class="prose" style="margin:0">Proof Coach is in testing. Type the access code from the post or message where you found the app.</p>
+    <input id="codeInput" autocomplete="off" placeholder="Access code" style="font:inherit;padding:10px;border:1px solid var(--rule);border-radius:6px">
+    <p class="muted small" id="codeMsg" style="margin:0"></p>
+    <div class="row"><button class="primary" id="codeOk" value="ok">Continue</button><button id="codeCancel" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<script>
+// Connects the app to the Proof Coach server, which asks Claude using the app owner's account.
+// It gives the app the same "sample" function it used inside Claude, so the rest of the app is unchanged.
+(function () {
+  const CODE_KEY = "proofcoach.accessCode.v1", CLIENT_KEY = "proofcoach.client.v1";
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+  let clientId = get(CLIENT_KEY);
+  if (!clientId) { clientId = "c-" + Math.random().toString(36).slice(2, 12); put(CLIENT_KEY, clientId); }
+
+  let asking = null;
+  // Shows the code box and checks the code with the server. Resolves with a working code, or null if cancelled.
+  function askForCode(message) {
+    if (asking) return asking;
+    asking = new Promise(resolve => {
+      const box = document.getElementById("codeBox"), input = document.getElementById("codeInput"), msg = document.getElementById("codeMsg");
+      msg.textContent = message || ""; input.value = "";
+      const finish = v => { box.close(); asking = null; resolve(v); };
+      document.getElementById("codeCancel").onclick = e => { e.preventDefault(); finish(null); };
+      document.getElementById("codeForm").onsubmit = async e => {
+        e.preventDefault();
+        const code = input.value.trim(); if (!code) return;
+        msg.textContent = "Checking...";
+        try {
+          const r = await fetch("/api/check", { method: "POST", headers: { "x-access-code": code } });
+          if (r.ok) { put(CODE_KEY, code); finish(code); }
+          else msg.textContent = "That code didn't work. Check it and try again.";
+        } catch { msg.textContent = "Couldn't reach Proof Coach. Check your internet connection."; }
+      };
+      box.showModal(); input.focus();
+    });
+    return asking;
+  }
+
+  const toB64 = blob => new Promise((ok, bad) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1]);
+    r.onerror = () => bad({ code: "image_rejected" });
+    r.readAsDataURL(blob);
+  });
+
+  async function sample(input, opts = {}) {
+    const images = [];
+    for (const f of Array.from(opts.images || [])) images.push({ media_type: f.type || "image/jpeg", data: await toB64(f) });
+    let code = get(CODE_KEY) || await askForCode();
+    if (!code) throw { code: "cancelled" };
+    for (let attempt = 0; ; attempt++) {
+      let res;
+      try {
+        res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-access-code": code, "x-client-id": clientId },
+          body: JSON.stringify({ input, tier: opts.modelTier || "default", images }),
+          signal: opts.signal,
+        });
+      } catch (e) {
+        if (opts.signal && opts.signal.aborted) throw { code: "cancelled" };
+        throw { code: "network" };
+      }
+      if (res.status === 401 && attempt === 0) {
+        put(CODE_KEY, null);
+        code = await askForCode("The access code has changed. Please enter the new one.");
+        if (!code) throw { code: "cancelled" };
+        continue;
+      }
+      if (!res.ok) { let b = {}; try { b = await res.json(); } catch {} throw { code: b.code || "server_error" }; }
+      // Read the answer as it streams in.
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = "", text = "";
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, i); buf = buf.slice(i + 1);
+            if (!line.trim()) continue;
+            const m = JSON.parse(line);
+            if (m.d) { text += m.d; if (opts.onText) try { opts.onText({ text, delta: m.d }); } catch {} }
+            if (m.code) throw { code: m.code, text };
+            if (m.done) return { text, truncated: !!m.truncated };
+          }
+        }
+      } catch (e) {
+        if (opts.signal && opts.signal.aborted) throw { code: "cancelled", text };
+        if (e && e.code) throw e;
+        throw { code: "network", text };
+      }
+      throw { code: "network", text };
+    }
+  }
+
+  sample.json = async (input, opts) => {
+    const r = await sample(input, opts);
+    let t = r.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    const a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+    if (a >= 0 && b > a) t = t.slice(a, b + 1);
+    try { return JSON.parse(t); } catch { throw { code: "invalid_json", text: r.text }; }
+  };
+  sample.limits = async () => ({ maxPromptBytes: 262144, images: { maxCount: 3, maxInputBytes: 20e6, mediaTypes: ["image/png", "image/jpeg", "image/gif", "image/webp"] } });
+
+  window.claude = { use: async name => (name === "sample" ? sample : null) };
+})();
+</script>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] },
+  svg: { fontCache: "global" },
+  startup: { typeset: false }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<script>
+(function () {
+  const app = document.getElementById("app");
+  const banner = document.getElementById("banner");
+  const stepper = document.getElementById("stepper");
+  const homeBtn = document.getElementById("homeBtn");
+
+  const EXAMPLES = [
+    "Prove that the sequence $a_n = \\frac{1}{n}$ converges to $0$.",
+    "Prove that if $a_n \\to L$ and $b_n \\to M$, then $a_n + b_n \\to L + M$.",
+    "Prove that $\\sqrt{2}$ is irrational.",
+    "Show that every convergent sequence is bounded."
+  ];
+
+  let sample = null, db = null, uid = null, capsReady = false;
+  let imgCaps;          // undefined = not checked yet, null = this view can't send screenshots, else sample.limits().images
+  let shotIssue = "";   // last screenshot failure code, reported in the survey's usage summary
+  let S = null;            // the current problem session
+  let busy = false;
+
+  // ---------- helpers ----------
+  const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function rich(text) {
+    const blocks = String(text ?? "").trim().split(/\n{2,}/);
+    return blocks.map(b => {
+      const lines = b.split("\n");
+      if (lines.every(l => /^\s*[-*•]\s+/.test(l))) {
+        return "<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*[-*•]\s+/, "")) + "</li>").join("") + "</ul>";
+      }
+      return "<p>" + lines.map(inline).join("<br>") + "</p>";
+    }).join("");
+  }
+  function inline(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+  function h(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; }
+  function typeset(el) {
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetClear && MathJax.typesetClear([el]);
+      return MathJax.typesetPromise([el]).catch(() => {});
+    }
+    // MathJax still loading: try again shortly
+    setTimeout(() => typeset(el), 400);
+  }
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function conceptById(id) {
+    const all = [...(S.analysis.concepts || []), ...(S.analysis.related || [])];
+    return all.find(c => c.id === id);
+  }
+  function showBanner(msg) { banner.textContent = msg; banner.hidden = !msg; }
+
+  // ---------- adaptive learning: concept mastery ----------
+  // Saved in this browser. Every concept the student meets gets a score from the evidence:
+  // ? clicks, 🤔 verdicts, quiz answers, warm-ups, rebuilt proofs, practice problems, lesson checks.
+  const APP_VERSION = "2.0";
+  const EXTRAS = false;   // version 2 features: personalized practice, quick lessons, My concepts, review reminders
+  const M_KEY = "proofcoach.mastery.v1", LV_KEY = "proofcoach.level.v1", AP_KEY = "proofcoach.adaptive.v1";
+  const DAY = 86400000;
+  function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  // The problem being typed, kept so a page reload (signing in, allowing Claude, an app update) doesn't lose it.
+  const DRAFT_KEY = "proofcoach.draft.v1";
+  let firstValue = null;   // what the problem box held when the home screen was drawn
+  let reloadNotice = !!(lsGet(DRAFT_KEY, null) || {}).pending;   // an explanation was running when the page last closed
+  let mastery = lsGet(M_KEY, {});
+  function ckey(name) { return String(name || "").toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function noteConcept(c, delta, why) {
+    if (!EXTRAS) return;
+    if (!c || !c.name) return;
+    const k = ckey(c.name); if (!k) return;
+    const m = mastery[k] || (mastery[k] = { name: c.name, kind: c.kind || "", plain: c.plain || "", statement: c.statement || "", score: 0, log: [] });
+    if (c.plain && !m.plain) m.plain = c.plain;
+    if (c.statement && !m.statement) m.statement = c.statement;
+    if (c.kind && !m.kind) m.kind = c.kind;
+    m.score = Math.max(-4, Math.min(6, m.score + delta));
+    m.log.push([Date.now(), delta, why]);
+    if (m.log.length > 40) m.log.shift();
+    lsSet(M_KEY, mastery);
+  }
+  function lastEvidence(m) { const e = (m.log || []).filter(x => x[1] !== 0); return e.length ? e[e.length - 1][0] : 0; }
+  function rate(m) {
+    if (!m || !(m.log || []).some(x => x[1] !== 0)) return "new";
+    return m.score >= 2 ? "solid" : "shaky";
+  }
+  function isDue(m) {
+    const t = lastEvidence(m); if (!t) return false;
+    return Date.now() - t > (rate(m) === "solid" ? 7 : 2) * DAY;
+  }
+  function allConcepts() {
+    return Object.entries(mastery).map(([k, m]) => ({ k, ...m, r: rate(m), due: isDue(m), lastEv: lastEvidence(m) }));
+  }
+  function ratePill(r) {
+    if (r === "solid") return `<span class="pill ok">Solid</span>`;
+    if (r === "shaky") return `<span class="pill" style="border-color:var(--warn);color:var(--warn)">Shaky</span>`;
+    return `<span class="pill">New</span>`;
+  }
+  function relTime(t) {
+    if (!t) return "not yet";
+    const d = Math.floor((Date.now() - t) / DAY);
+    return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago";
+  }
+
+  // ---------- adaptive learning: practice problems ----------
+  const LEVELS = [
+    { n: "Warm-up", d: "the same idea as a familiar textbook example, just with different numbers or a slightly different sequence or function" },
+    { n: "Same level", d: "the same technique as a typical beginner exercise, but in a new setup" },
+    { n: "Stretch", d: "combines the target idea with one other beginner idea, so the student has to decide how to put them together" }
+  ];
+  function level() { return Math.max(0, Math.min(2, +lsGet(LV_KEY, 0) || 0)); }
+  function setLevel(x) { lsSet(LV_KEY, Math.max(0, Math.min(2, x))); }
+  let AP = lsGet(AP_KEY, { current: null, history: [], force: null });
+  function saveAP() { lsSet(AP_KEY, AP); }
+  let view = null;        // null = problem flow; "concepts" | "adaptive" | "lesson"
+  let lesson = null, apLoading = false;
+  function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+  function reasonFor(c) {
+    return c.r === "shaky" ? "still shaky" : c.due ? "due for a review" : c.r === "new" ? "new to you" : "solid, so this one goes a step further";
+  }
+  function pickTargets() {
+    const cs = allConcepts();
+    if (AP.force) { const f = cs.find(c => c.k === AP.force); AP.force = null; saveAP(); if (f) return [f]; }
+    const rank = c => c.r === "shaky" ? c.score / 100 : c.due ? 1 : c.r === "new" ? 2 : 3 + c.lastEv / 1e14;
+    return cs.sort((a, b) => rank(a) - rank(b)).slice(0, 2);
+  }
+  function adaptivePrompt(targets, lv, recent) { return P("adaptive", [targets.map(t => ({ name: t.name, statement: t.statement, r: t.r, due: t.due })), lv, recent]); }
+  function lessonPrompt(m) { return P("lesson", [{ name: m.name, statement: m.statement }]); }
+  function needSignin() {
+    const si = document.getElementById("signin"); si.hidden = false; si.scrollIntoView({ block: "center" });
+  }
+
+  async function renderAdaptive() {
+    if (!AP.current) {
+      const targets = pickTargets();
+      if (!targets.length) {
+        app.appendChild(h(`<section class="sheet"><div class="eyebrow">Personalized practice</div><h2>Nothing to practise yet</h2><p class="prose" style="margin:0">Work through a problem first. The concepts it uses will show up here, and practice adapts to how you do.</p><div class="row"><button class="primary" id="goHome">Start a problem</button></div></section>`));
+        document.getElementById("goHome").onclick = () => go(null);
+        return;
+      }
+      if (!sample) { app.appendChild(h(`<section class="sheet"><p class="prose" style="margin:0">Practice problems are written by Claude, so you need to be signed in.</p></section>`)); needSignin(); return; }
+      const lv = level();
+      app.appendChild(loadingBlock(`Writing a ${LEVELS[lv].n.toLowerCase()} problem for you...`));
+      if (apLoading) return;
+      apLoading = true;
+      try {
+        const recent = (AP.history || []).slice(-8).map(x => x.problem);
+        const r = await ask(adaptivePrompt(targets, lv, recent), { tier: "quick" });
+        if (!r || !r.problem) throw { code: "invalid_json" };
+        const uses = (Array.isArray(r.uses) ? r.uses : []).map(ckey).filter(k => mastery[k]);
+        AP.current = {
+          problem: r.problem, hints: Array.isArray(r.hints) ? r.hints.slice(0, 2) : [], solution: r.solution || "",
+          uses: [...new Set([...targets.map(t => t.k), ...uses])], why: targets.map(t => ({ k: t.k, reason: reasonFor(t) })),
+          level: lv, shown: 0, attempts: [], solved: false, penalized: false, draft: "", t: Date.now()
+        };
+        saveAP();
+      } catch (e) {
+        apLoading = false;
+        if (view !== "adaptive") return;
+        app.innerHTML = "";
+        app.appendChild(h(`<section class="sheet"><div class="feedback bad">${esc(errorCopy(e))}</div><div class="row"><button class="primary" id="retryA">Try again</button></div></section>`));
+        document.getElementById("retryA").onclick = render;
+        return;
+      }
+      apLoading = false;
+      if (view === "adaptive") render();
+      return;
+    }
+    const c = AP.current;
+    const names = c.uses.map(k => mastery[k]?.name).filter(Boolean);
+    app.appendChild(h(`
+      <div class="list">
+        <section class="sheet">
+          <div class="row" style="justify-content:space-between">
+            <div><div class="eyebrow">Personalized practice</div><h2>Practise: ${esc(names.join(" + ") || "your concepts")}</h2></div>
+            <div class="mastery" aria-label="Difficulty level">${LEVELS.map((L, i) => `<span class="pill ${i === c.level ? "ok" : ""}">${esc(L.n)}</span>`).join("")}</div>
+          </div>
+          <p class="muted small" style="margin:0">Picked for you: ${c.why.map(w => `<strong>${esc(mastery[w.k]?.name || "")}</strong> is ${esc(w.reason)}`).join("; ")}. Solve it without hints to move up a level.</p>
+          <div class="example math prose">${rich(c.problem)}</div>
+          <div>
+            ${c.hints.slice(0, c.shown).map((t, i) => `<div class="feedback warn prose" style="margin-bottom:8px"><strong>Hint ${i + 1}:</strong> ${inline(t)}</div>`).join("")}
+            ${c.shown < c.hints.length && !c.solved ? `<button class="link" id="aHint">Show a hint (${c.shown + 1} of ${c.hints.length})</button>` : ""}
+          </div>
+          <label for="aAnswer">Your solution</label>
+          <textarea id="aAnswer" placeholder="Write your proof. Use $...$ for math if you like."></textarea>
+          <div class="preview" id="aPreview"></div>
+          <div class="row"><button class="primary" id="checkA">Check my solution</button><button class="link" id="explainA">Show me the full step-by-step explanation</button></div>
+          <div id="aResult" class="list" style="gap:12px"></div>
+        </section>
+        <section class="sheet">
+          <div class="row" style="justify-content:space-between">
+            <p class="prose" style="margin:0">${c.solved ? (c.shown === 0 ? "Solved with no hints, so the next problem moves up a level." : "Solved. Try the next one without hints to move up a level.") : "Stuck on this one? You can skip it, and the next problem will be a little easier."}</p>
+            <div class="row"><button id="nextA" class="${c.solved ? "primary" : ""}">${c.solved ? "Next problem" : "Skip, give me another"}</button><button class="link" id="toConcepts">My concepts</button></div>
+          </div>
+        </section>
+      </div>`));
+    const hb = document.getElementById("aHint");
+    if (hb) hb.onclick = () => { c.shown++; saveAP(); render(); };
+    wireAnswer("aAnswer", "aPreview", c.draft, v => { c.draft = v; saveAP(); });
+    renderAttempts(document.getElementById("aResult"), c.attempts, c.solved ? c.solution : null);
+    document.getElementById("checkA").onclick = () => grade({
+      problem: c.problem, reference: c.solution, inputId: "aAnswer", btnId: "checkA", resultId: "aResult", strict: false,
+      onResult: fb => {
+        c.attempts.push(fb.attempt);
+        const ok = fb.complete || fb.score >= 90;
+        if (ok && !c.solved) {
+          c.solved = true;
+          const clean = c.shown === 0;
+          c.uses.forEach(k => noteConcept(mastery[k], clean ? 1.5 : 0.5, clean ? "practice solved, no hints" : "practice solved with hints"));
+          if (clean) setLevel(c.level + 1);
+        } else if (!ok && fb.score < 60 && !c.penalized) {
+          c.penalized = true;
+          c.uses.forEach(k => noteConcept(mastery[k], -0.5, "practice attempt struggled"));
+        }
+        c.draft = ""; saveAP(); render();
+      }
+    });
+    document.getElementById("explainA").onclick = e => startProblem(c.problem, e.target.parentElement);
+    document.getElementById("toConcepts").onclick = () => go("concepts");
+    document.getElementById("nextA").onclick = () => {
+      if (!c.solved) {
+        setLevel(c.level - 1);
+        if (!c.penalized) c.uses.forEach(k => noteConcept(mastery[k], -0.5, "skipped practice"));
+      }
+      AP.history = AP.history || [];
+      AP.history.push({ problem: c.problem, level: c.level, solved: c.solved, hints: c.shown, attempts: c.attempts.length, t: Date.now() });
+      if (AP.history.length > 50) AP.history.shift();
+      AP.current = null; saveAP(); render(); window.scrollTo(0, 0);
+    };
+  }
+
+  // ---------- adaptive learning: fill-a-gap lesson ----------
+  function openLesson(k) { lesson = { k, data: null, picked: null }; go("lesson"); }
+  async function renderLesson() {
+    const m = lesson && mastery[lesson.k];
+    if (!m) { view = "concepts"; return render(); }
+    if (!lesson.data) {
+      if (!sample) { app.appendChild(h(`<section class="sheet"><p class="prose" style="margin:0">Lessons are written by Claude, so you need to be signed in.</p></section>`)); needSignin(); return; }
+      app.appendChild(loadingBlock(`Writing a short lesson on ${m.name}...`));
+      if (lesson.loading) return;
+      lesson.loading = true;
+      const mine = lesson;
+      try {
+        const r = await ask(lessonPrompt(m), { tier: "quick" });
+        if (!r || !r.plain || !r.check || !Array.isArray(r.check.choices)) throw { code: "invalid_json" };
+        mine.data = r;
+      } catch (e) {
+        mine.loading = false;
+        if (view !== "lesson" || lesson !== mine) return;
+        app.innerHTML = "";
+        app.appendChild(h(`<section class="sheet"><div class="feedback bad">${esc(errorCopy(e))}</div><div class="row"><button class="primary" id="retryL">Try again</button></div></section>`));
+        document.getElementById("retryL").onclick = render;
+        return;
+      }
+      mine.loading = false;
+      if (view === "lesson" && lesson === mine) render();
+      return;
+    }
+    const d = lesson.data, ch = d.check, ans = Number(ch.answer);
+    app.appendChild(h(`
+      <div class="list">
+        <section class="sheet">
+          <div class="eyebrow">Fill a gap · quick lesson</div>
+          <h2>${esc(m.name)}</h2>
+          <div class="pair">
+            <div class="formal"><div class="tag">The math</div><div class="prose">${rich(d.math)}</div></div>
+            <div class="plainside"><div class="tag">What it means</div><div class="prose">${rich(d.plain)}</div></div>
+          </div>
+          ${d.example ? `<div class="trybox"><div class="eyebrow" style="margin-bottom:6px">See it with real numbers</div><div class="prose">${rich(d.example)}</div></div>` : ""}
+        </section>
+        <section class="sheet">
+          <div class="eyebrow">Quick check</div>
+          <div class="prose">${rich(ch.question)}</div>
+          <div class="choices" id="lChoices"></div>
+          <div id="lFb"></div>
+        </section>
+      </div>`));
+    const box = document.getElementById("lChoices");
+    ch.choices.forEach((t, i) => {
+      const b = document.createElement("button");
+      b.className = "choice"; b.innerHTML = inline(t);
+      if (lesson.picked !== null) {
+        b.disabled = true;
+        if (i === ans) b.classList.add("right"); else if (i === lesson.picked) b.classList.add("wrong");
+      }
+      b.onclick = () => {
+        lesson.picked = i;
+        noteConcept(m, i === ans ? 1 : -1, i === ans ? "lesson check right" : "lesson check wrong");
+        render();
+      };
+      box.appendChild(b);
+    });
+    if (lesson.picked !== null) {
+      const ok = lesson.picked === ans;
+      document.getElementById("lFb").innerHTML = `<div class="feedback ${ok ? "good" : "bad"} prose"><p><strong>${ok ? "Right." : "Not quite."}</strong> ${inline(ch.why)}</p></div>
+        <div class="row" style="margin-top:12px"><button class="primary" id="lPractise">Practise it with a problem</button><button id="lAgain">Another lesson</button><button class="link" id="lBack">My concepts</button></div>`;
+      document.getElementById("lPractise").onclick = () => {
+        if (AP.current && !AP.current.solved) { AP.history = AP.history || []; AP.history.push({ problem: AP.current.problem, level: AP.current.level, solved: false, hints: AP.current.shown, attempts: AP.current.attempts.length, t: Date.now() }); }
+        AP.current = null; AP.force = lesson.k; saveAP(); go("adaptive");
+      };
+      document.getElementById("lAgain").onclick = () => openLesson(lesson.k);
+      document.getElementById("lBack").onclick = () => go("concepts");
+    }
+  }
+
+  // ---------- adaptive learning: My concepts ----------
+  function renderConcepts() {
+    const cs = allConcepts();
+    if (!cs.length) {
+      app.appendChild(h(`<section class="sheet"><div class="eyebrow">My concepts</div><h2>Nothing here yet</h2><p class="prose" style="margin:0">Work through a problem and every definition, theorem and lemma it uses will show up here, rated by how well you know it.</p><div class="row"><button class="primary" id="goHome">Start a problem</button></div></section>`));
+      document.getElementById("goHome").onclick = () => go(null);
+      return;
+    }
+    const count = r => cs.filter(c => c.r === r).length;
+    const due = cs.filter(c => c.due).length;
+    const groups = [["shaky", "Needs work"], ["new", "New to you"], ["solid", "Solid"]];
+    app.appendChild(h(`
+      <div class="list">
+        <section class="sheet">
+          <div class="eyebrow">My concepts</div>
+          <h2>What you know so far</h2>
+          <div class="stats">
+            <div class="stat"><b>${count("solid")}</b><span class="muted small">solid</span></div>
+            <div class="stat"><b>${count("shaky")}</b><span class="muted small">shaky</span></div>
+            <div class="stat"><b>${count("new")}</b><span class="muted small">new</span></div>
+            <div class="stat"><b>${due}</b><span class="muted small">due for review</span></div>
+          </div>
+          <p class="muted small prose" style="margin:0">Ratings update as you work: needing <strong>?</strong>, your 🤔 chats, quiz answers, warm-ups, practice problems and lesson checks all count. Solid concepts come back for review after a week, shaky ones after two days. Saved in this browser.</p>
+          <div class="row"><button class="primary" id="practiseAll">Practise what needs work</button><span class="muted small">Level now: ${esc(LEVELS[level()].n)}</span></div>
+        </section>
+        ${groups.map(([r, label]) => {
+          const xs = cs.filter(c => c.r === r).sort((a, b) => (b.due - a.due) || (a.score - b.score));
+          if (!xs.length) return "";
+          return `<section class="sheet"><h3>${label}</h3><div class="clist">${xs.map(c => `
+            <div class="citem">
+              <div class="cmain">
+                <div class="concept-head"><strong>${esc(c.name)}</strong>${c.kind ? `<span class="kind">${esc(c.kind)}</span>` : ""}${ratePill(c.r)}${c.due ? `<span class="pill" style="border-color:var(--accent);color:var(--accent)">Review due</span>` : ""}</div>
+                ${c.plain ? `<p class="small muted clamp" style="margin:4px 0 0">${inline(c.plain)}</p>` : ""}
+                <p class="small muted" style="margin:4px 0 0">Last practised: ${relTime(c.lastEv)}</p>
+              </div>
+              <div class="row"><button data-lesson="${esc(c.k)}">Quick lesson</button><button data-practise="${esc(c.k)}">Practise</button></div>
+            </div>`).join("")}</div></section>`;
+        }).join("")}
+      </div>`));
+    document.getElementById("practiseAll").onclick = () => go("adaptive");
+    app.querySelectorAll("[data-lesson]").forEach(b => b.onclick = () => openLesson(b.dataset.lesson));
+    app.querySelectorAll("[data-practise]").forEach(b => b.onclick = () => {
+      if (AP.current && !AP.current.solved) { AP.history = AP.history || []; AP.history.push({ problem: AP.current.problem, level: AP.current.level, solved: false, hints: AP.current.shown, attempts: AP.current.attempts.length, t: Date.now() }); }
+      AP.current = null; AP.force = b.dataset.practise; saveAP(); go("adaptive");
+    });
+  }
+
+  function whatsNextHtml() {
+    if (!EXTRAS) return "";
+    const mine = S.analysis.concepts.map(c => { const k = ckey(c.name); return { k, name: c.name, m: mastery[k] }; }).filter(x => x.m);
+    const weak = mine.filter(x => rate(x.m) !== "solid").sort((a, b) => a.m.score - b.m.score);
+    return `<section class="sheet">
+      <div class="eyebrow">What's next</div>
+      <h2>${weak.length ? "Strengthen what's still shaky" : "Everything from this problem looks solid"}</h2>
+      <div class="mastery">${mine.map(x => `<span class="row" style="gap:6px"><span class="small">${esc(x.name)}</span>${ratePill(rate(x.m))}</span>`).join("")}</div>
+      <p class="muted small prose" style="margin:0">Practice problems adapt to you: solve one without hints and the next is harder; skip or struggle and the next is easier.</p>
+      <div class="row">
+        <button class="primary" id="wnPractise">Keep practising</button>
+        ${weak.length ? `<button id="wnLesson" data-k="${esc(weak[0].k)}">Quick lesson: ${esc(weak[0].name)}</button>` : ""}
+        <button class="link" id="wnConcepts">My concepts</button>
+      </div>
+    </section>`;
+  }
+  function wireWhatsNext() {
+    const p = document.getElementById("wnPractise"); if (!p) return;
+    p.onclick = () => go("adaptive");
+    const l = document.getElementById("wnLesson"); if (l) l.onclick = () => openLesson(l.dataset.k);
+    document.getElementById("wnConcepts").onclick = () => go("concepts");
+  }
+
+  function homeSurveyHtml() {
+    const s = sharing() ? lastTrackedSession() : null;
+    if (!s || s.surveyedAt || s.surveyDismissed) return "";
+    return surveyCardHtml(s, "Got a minute? Tell us how your last problem went", `About "${String((s.analysis && s.analysis.title) || "your last problem").slice(0, 60)}". It helps even if you didn't finish it.`)
+      .replace('</div>\n    </section>', `<button class="link" id="surveyNotNow" data-id="${esc(s.id)}">Not now</button></div>\n    </section>`);
+  }
+
+  function practiceCardHtml() {
+    if (!EXTRAS) return "";
+    const cs = allConcepts();
+    const due = cs.filter(c => c.due), shaky = cs.filter(c => c.r === "shaky");
+    const list = due.length ? due : shaky;
+    if (!list.length) return "";
+    const s = list.length === 1 ? "" : "s";
+    return `<section class="sheet">
+      <div><div class="eyebrow">Keep practising</div><h2>${due.length ? `${due.length} concept${s} due for review` : `${shaky.length} concept${s} to strengthen`}</h2></div>
+      <div class="mastery">${list.slice(0, 6).map(c => `<span class="pill">${esc(c.name)}</span>`).join("")}</div>
+      <div class="row"><button class="primary" id="homePractise">Practise now</button><button class="link" id="homeConcepts">My concepts</button></div>
+    </section>`;
+  }
+
+  // ---------- feedback research: consent, usage tracking, survey link ----------
+  // Nothing leaves the browser unless the tester agreed AND opens and submits the Google Form.
+  const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe3rNlq_Z36VE73o2pTqBihLfK-kBvzJAlHsSH7aJTL5CDVgQ/viewform";
+  const FORM_FIELDS = { tester: 519371410, version: 991663349, source: 607521606, usage: 753546011, age: 1121874275 };
+  const AGES = ["Under 18", "18–24", "25–34", "35+"];
+  const SOURCES = ["Handshake", "LinkedIn", "A friend or classmate", "A teacher or class", "Other"];
+  const CONSENT_KEY = "proofcoach.consent.v1", TESTER_KEY = "proofcoach.tester.v1", COUNT_KEY = "proofcoach.count.v1";
+  let consent = lsGet(CONSENT_KEY, null);      // { share: true|false, age, source, t }
+  function sharing() { return !!(consent && consent.share); }
+  function testerId() {
+    let id = lsGet(TESTER_KEY, null);
+    if (!id) { id = "T-" + Math.random().toString(36).slice(2, 8).toUpperCase(); lsSet(TESTER_KEY, id); }
+    return id;
+  }
+  function sourceTag() {
+    let fromUrl = "";
+    try { fromUrl = new URLSearchParams(location.search).get("src") || ""; } catch {}
+    return [consent && consent.source, fromUrl && "link:" + fromUrl].filter(Boolean).join(" / ") || "not given";
+  }
+  let inputMode = "example";   // how the current problem was entered: example | typed | screenshot
+
+  function T() {
+    if (!S) return null;
+    if (!S.track) {
+      const n = (+lsGet(COUNT_KEY, 0) || 0) + 1; lsSet(COUNT_KEY, n);
+      S.track = { n, start: Date.now(), input: "?", stages: {}, q: {}, chat: [], got: 0, notYet: 0, quizR: 0, quizW: 0, warmAtt: 0, warmSolved: 0, warmHints: 0, rbAtt: 0, rbBest: 0, rbDone: false, last: Date.now() };
+    }
+    S.track.last = Date.now();
+    return S.track;
+  }
+  function mins(ms) { return Math.max(0, Math.round(ms / 60000)); }
+  function usageSummary(s) {
+    const t = s && s.track; if (!t) return "No problem started yet.";
+    const order = ["explain", "quiz", "practice", "rebuild", "done"];
+    const names = { explain: "explanation", quiz: "adaptive quiz", practice: "warm-ups", rebuild: "rebuild", done: "solved" };
+    const reached = names[s.stage] || s.stage;
+    const stageMins = order.filter(k => t.stages[k] != null).map(k => `${names[k]}@${mins(t.stages[k])}m`).join(", ");
+    const qs = Object.entries(t.q).map(([k, v]) => `step${k}×${v}`).join(", ") || "none";
+    const chats = t.chat.length ? t.chat.join(" ") : "none";
+    const title = String((s.analysis && s.analysis.title) || "").slice(0, 40);
+    return [
+      `Problem #${t.n}: "${title}" (${t.input}, ${s.analysis ? s.analysis.steps.length : "?"} steps)`,
+      `Reached: ${reached}; total ${mins(t.last - t.start)} min; stage starts: ${stageMins || "-"}`,
+      `? clicks: ${qs}`,
+      `🤔 results: ${chats}`,
+      `Still-don't-understand: ${t.notYet}; Got it: ${t.got}`,
+      `Adaptive quiz: ${t.quizR} right, ${t.quizW} wrong`,
+      `Warm-ups: ${t.warmSolved} solved, ${t.warmAtt} tries, ${t.warmHints} hints`,
+      `Rebuild: ${t.rbAtt} tries, best ${t.rbBest}/100${t.rbDone ? ", complete" : ""}`
+    ].join("\n");
+  }
+  function surveyUrl(s) {
+    const p = new URLSearchParams({ usp: "pp_url" });
+    p.set(`entry.${FORM_FIELDS.tester}`, testerId());
+    p.set(`entry.${FORM_FIELDS.version}`, APP_VERSION);
+    p.set(`entry.${FORM_FIELDS.source}`, sourceTag());
+    p.set(`entry.${FORM_FIELDS.usage}`, usageSummary(s));
+    if (consent && AGES.includes(consent.age)) p.set(`entry.${FORM_FIELDS.age}`, consent.age);
+    return FORM_URL + "?" + p.toString();
+  }
+  function lastTrackedSession() {
+    if (S && S.track) return S;
+    const all = Object.values(lsAll()).filter(x => x.track).sort((a, b) => (b.track.last || 0) - (a.track.last || 0));
+    return all[0] || null;
+  }
+  function markSurveyed(s) {
+    if (!s) return;
+    s.surveyedAt = Date.now();
+    if (S && S.id === s.id) save(); else lsPut(s);
+  }
+  function surveyCardHtml(s, heading, sub) {
+    if (!sharing() || !s || !s.track) return "";
+    const done = !!s.surveyedAt;
+    return `<section class="sheet survey">
+      <div class="eyebrow">Help improve Proof Coach</div>
+      <h2>${esc(done ? "Thanks for helping!" : heading)}</h2>
+      <p class="prose" style="margin:0">${esc(done ? "The survey opened in a new tab. Remember to click Submit at the end. If it didn't open, or you'd like to answer again after another problem, use the button below." : sub)}</p>
+      <div class="row"><a class="primary btnlink" data-survey="${esc(s.id)}" href="${esc(surveyUrl(s))}" target="_blank" rel="noopener">${done ? "Answer again" : "Take the 1-minute survey"}</a>
+      <span class="muted small">Opens a Google Form in a new tab. No Google account needed.</span></div>
+    </section>`;
+  }
+  function wireSurveyLinks(root) {
+    root.querySelectorAll("[data-survey]").forEach(a => a.addEventListener("click", () => {
+      const s = (S && S.id === a.dataset.survey) ? S : lsAll()[a.dataset.survey];
+      if (s) { a.href = surveyUrl(s); markSurveyed(s); setTimeout(render, 400); }
+    }));
+  }
+  function updateFeedbackBtn() {
+    const fb = document.getElementById("feedbackBtn");
+    const s = sharing() ? lastTrackedSession() : null;
+    fb.hidden = !s;
+    if (s) { fb.href = surveyUrl(s); fb.dataset.survey = s.id; }
+  }
+
+  function renderConsent() {
+    const kid = consent && consent.age === "Under 18";
+    app.appendChild(h(`
+      <section class="sheet" style="max-width:760px">
+        <div class="eyebrow">Before you start</div>
+        <h2>Help improve Proof Coach? (optional)</h2>
+        <div class="prose">
+          <p>Proof Coach is a student project in testing. If you agree, after a problem the app invites you to a <strong>1-minute survey</strong> (a Google Form). The survey comes pre-filled with an <strong>anonymous summary</strong> of how you used the app on that problem: for example how many times you clicked <strong>?</strong>, your 🤔 results, how far you got and how long it took, plus the problem's short title.</p>
+          <ul>
+            <li><strong>Anonymous:</strong> no names, no emails, and nothing you type into the app. You get a random code like T-4K9Q2X.</li>
+            <li><strong>Nothing is sent automatically.</strong> Survey data only leaves this browser if you open the survey and click Submit.</li>
+            <li><strong>About the AI:</strong> to explain your problems, what you type is sent to Claude (Anthropic's AI). It isn't connected to your survey answers. Please don't type personal information.</li>
+            <li><strong>Your choice:</strong> the app works the same either way, and you can change your mind anytime under "How to use".</li>
+          </ul>
+        </div>
+        <fieldset class="field">
+          <legend>How old are you?</legend>
+          <div class="chips" id="ageChips">${AGES.map(a => `<label class="chip radio"><input type="radio" name="age" value="${esc(a)}" ${consent && consent.age === a ? "checked" : ""}> ${esc(a)}</label>`).join("")}</div>
+        </fieldset>
+        <div id="kidNote" class="feedback warn prose" ${kid ? "" : "hidden"}>
+          <p style="margin:0 0 8px"><strong>Under 18?</strong> Please ask a parent, guardian or teacher before you share feedback.</p>
+          <label class="small" style="font-weight:500"><input type="checkbox" id="kidOk"> A parent, guardian or teacher said it's OK for me to take part.</label>
+        </div>
+        <fieldset class="field">
+          <legend>Where did you find Proof Coach? <span class="muted small" style="font-weight:400">(optional)</span></legend>
+          <div class="chips">${SOURCES.map(x => `<label class="chip radio"><input type="radio" name="source" value="${esc(x)}"> ${esc(x)}</label>`).join("")}</div>
+        </fieldset>
+        <div class="row">
+          <button class="primary" id="consentYes" disabled>Yes, I'll help with anonymous feedback</button>
+          <button id="consentNo">No thanks, just use the app</button>
+        </div>
+        <p class="muted small" id="consentHint" style="margin:0">Choose your age to continue.</p>
+      </section>`));
+    const yes = document.getElementById("consentYes"), hint = document.getElementById("consentHint");
+    const kidNote = document.getElementById("kidNote"), kidOk = document.getElementById("kidOk");
+    const val = n => (app.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
+    const update = () => {
+      const age = val("age"), isKid = age === "Under 18";
+      kidNote.hidden = !isKid;
+      const ok = age && (!isKid || kidOk.checked);
+      yes.disabled = !ok;
+      hint.textContent = !age ? "Choose your age to continue." : isKid && !kidOk.checked ? "Tick the box above to share feedback, or use the app without sharing." : "";
+    };
+    app.lastElementChild.addEventListener("change", update);
+    update();
+    yes.onclick = () => { consent = { share: true, age: val("age"), source: val("source"), t: Date.now() }; lsSet(CONSENT_KEY, consent); render(); window.scrollTo(0, 0); };
+    document.getElementById("consentNo").onclick = () => { consent = { share: false, t: Date.now() }; lsSet(CONSENT_KEY, consent); render(); window.scrollTo(0, 0); };
+  }
+
+  // ---------- guide ----------
+  const INTRO_KEY = "proofcoach.introHidden";
+  function introHidden() { try { return localStorage.getItem(INTRO_KEY) === "1"; } catch { return false; } }
+  const guide = document.getElementById("guide");
+  function openGuide() {
+    if (typeof guide.showModal === "function") { guide.showModal(); guide.querySelector(".guide-body").scrollTop = 0; }
+    else guide.setAttribute("open", "");
+  }
+  document.getElementById("guideBtn").onclick = openGuide;
+  document.getElementById("guideClose").onclick = () => guide.close ? guide.close() : guide.removeAttribute("open");
+  guide.addEventListener("click", e => { if (e.target === guide) guide.close(); });
+  document.getElementById("consentChange").onclick = () => { consent = null; lsSet(CONSENT_KEY, null); guide.close(); S = null; view = null; render(); window.scrollTo(0, 0); };
+
+  function errorCopy(e) {
+    const code = e && e.code;
+    if (code === "daily_cap") return "Proof Coach has reached its limit for today, because it's a free student project. Please come back tomorrow. Your work is saved in this browser.";
+    if (code === "tester_cap") return "You've reached today's limit of questions for one person. Please come back tomorrow. Your work is saved in this browser.";
+    if (code === "busy") return "Claude is busy right now. Wait a minute and try again.";
+    if (code === "network") return "Couldn't reach Proof Coach. Check your internet connection and try again.";
+    if (code === "refused") return "Claude couldn't answer this one. Try rewording it as a math question.";
+    if (code === "server_key" || code === "server_error") return `Proof Coach has a problem on its side. Please try again later, and tell the person who shared the app. (code: ${code})`;
+    if (code === "rate_limited") return "Too many questions at once. Wait a little and try again.";
+    if (code === "not_granted") return "This page needs your permission to ask Claude. Allow it from the page's Permissions menu, then try again.";
+    if (code === "session_expired") return "Your Claude sign-in expired. Reload the page and sign in again.";
+    if (code === "invalid_json") return "Claude's answer came back in the wrong format. Try again.";
+    if (code === "prompt_too_large") return "That's too much text to send at once. Shorten your answer and try again.";
+    if (code === "images_unavailable") return "Screenshot reading isn't available for your account in this view. Please type the problem below instead (plain words are fine). (code: images_unavailable)";
+    if (code === "image_rejected") return "That image couldn't be read. Try a regular PNG or JPG screenshot, or type the problem below. (code: image_rejected)";
+    if (code === "cancelled") return "";
+    return "Something went wrong while asking Claude. Try again." + (code ? ` (code: ${code})` : "");
+  }
+
+  async function ask(prompt, { tier = "default", json = true, cache = false, images = null, onText = null, signal = null } = {}) {
+    if (!sample) throw { code: "not_granted" };
+    const opts = { modelTier: tier, cache };
+    if (images) opts.images = images;
+    if (onText) opts.onText = onText;
+    if (signal) opts.signal = signal;
+    if (json) return await sample.json(prompt, opts);
+    return (await sample(prompt, opts)).text;
+  }
+
+  function loadingBlock(msg) {
+    const started = Date.now();
+    const el = h(`<div class="loading"><div class="spinner"></div><span>${esc(msg)} <span class="t"></span></span></div>`).firstChild;
+    const t = el.querySelector(".t");
+    const iv = setInterval(() => {
+      if (!el.isConnected) return clearInterval(iv);
+      const s = Math.round((Date.now() - started) / 1000);
+      if (s >= 5) t.textContent = `(${s}s)`;
+    }, 1000);
+    return el;
+  }
+
+  // ---------- saving ----------
+  const LS_KEY = "proofcoach.sessions.v1";
+  function lsAll() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch { return {}; } }
+  function lsPut(s) { try { const all = lsAll(); all[s.id] = s; localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch {} }
+  let saveTimer = null;
+  function save() {
+    if (!S) return;
+    S.updatedAt = Date.now();
+    lsPut(S);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      if (!db || !uid) return;
+      try {
+        await db.collection(`data/users/${uid}/sessions`).doc(S.id).set({
+          title: S.analysis?.title || S.problem.slice(0, 80),
+          stage: S.stage, updatedAt: S.updatedAt, state: JSON.stringify(S)
+        });
+      } catch (e) { /* local copy is kept */ }
+    }, 800);
+  }
+  async function listSessions() {
+    const map = {};
+    Object.values(lsAll()).forEach(s => { map[s.id] = { id: s.id, title: s.analysis?.title || s.problem.slice(0, 80), stage: s.stage, updatedAt: s.updatedAt, state: s }; });
+    if (db && uid) {
+      try {
+        const snap = await db.collection(`data/users/${uid}/sessions`).get();
+        snap.docs.forEach(d => {
+          const v = d.data() || {};
+          if (!map[d.id] || (v.updatedAt || 0) > (map[d.id].updatedAt || 0)) {
+            let st = null; try { st = JSON.parse(v.state); } catch {}
+            if (st) map[d.id] = { id: d.id, title: v.title, stage: v.stage, updatedAt: v.updatedAt, state: st };
+          }
+        });
+      } catch {}
+    }
+    return Object.values(map).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  }
+
+  // ---------- prompts ----------
+  // The teaching instructions live on the server (src/prompts.js). The app only sends what kind of
+  // help it needs and the data for it.
+  function slimS() {
+    if (!S) return null;
+    const a = S.analysis || {};
+    return { problem: S.problem, analysis: { story: a.story || "", plain: a.plain || "",
+      steps: (a.steps || []).map(s => ({ title: s.title, math: s.math, plain: s.plain })),
+      concepts: (a.concepts || []).map(c => ({ id: c.id, name: c.name, statement: c.statement })) } };
+  }
+  const P = (kind, args = [], withS = false) => ({ kind, args, S: withS ? slimS() : null });
+  const stThread = st => ({ thread: (st.thread || []).map(t => ({ type: t.type, role: t.role, text: t.text, fb: t.fb ? { summary: t.fb.summary, fix: t.fb.fix } : undefined })) });
+  const TECHNIQUES = [
+    { name: "Direct proof", plain: "Start from what you know and take one logical step after another until you land on what you want, like following a recipe from ingredients to a finished cake.", clue: "Usually the default: \"Show that if A, then B.\"" },
+    { name: "Proof by contradiction", plain: "Pretend the opposite is true, then show that leads to something impossible. Like a detective proving a story is false because the suspect would have to be in two places at once.", clue: "Often for \"show it is not...\", \"irrational\", \"there is no...\", \"infinitely many\"." },
+    { name: "Proof by contrapositive", plain: "Instead of proving \"if it rained, the ground is wet\", prove \"if the ground is dry, it didn't rain\". It means the same thing but is sometimes much easier.", clue: "When \"if A then B\" is awkward but \"if not B then not A\" is simple to work with." },
+    { name: "Induction", plain: "Show the first domino falls, then show every domino knocks over the next one. Then all of them fall.", clue: "A statement about every whole number n = 1, 2, 3, ..." },
+    { name: "Proof using quantifiers", plain: "Handle \"for every\" and \"there exists\" carefully. It's a game: your opponent picks ANY tiny distance (that's ε), and you must answer with a spot in the line (N) that works no matter what they picked.", clue: "The words \"for every\", \"for all\", \"there exists\", or the symbols ∀, ∃, ε, δ, N." }
+  ];
+  function techName(raw) {
+    const r = String(raw || "").toLowerCase();
+    const hit = TECHNIQUES.find(t => r === t.name.toLowerCase())
+      || (r.includes("contradiction") && TECHNIQUES[1]) || (r.includes("contrapositive") && TECHNIQUES[2])
+      || (r.includes("induction") && TECHNIQUES[3]) || ((r.includes("quantifier") || r.includes("epsilon") || r.includes("ε")) && TECHNIQUES[4])
+      || (r.includes("direct") && TECHNIQUES[0]);
+    return hit ? hit.name : (raw || "");
+  }
+  function strategyHtml(a) {
+    if (!a.strategy) return "";
+    const used = (a.strategy.techniques || []).map(techName);
+    const perStep = a.steps.map((s, i) => s.technique ? `<li><strong>Step ${i + 1}</strong> (${esc(s.title)}): <span class="tchip">${esc(techName(s.technique))}</span></li>` : "").join("");
+    return `<section class="sheet">
+      <div class="eyebrow">How to reason</div>
+      <h2>Which kind of proof to use</h2>
+      <div class="row">${used.map(u => `<span class="tchip">${esc(u)}</span>`).join("")}</div>
+      <div class="prose">${rich(a.strategy.plain)}</div>
+      ${a.strategy.clue ? `<div class="story prose"><strong>The clue to spot:</strong> ${inline(a.strategy.clue)}</div>` : ""}
+      ${perStep ? `<div><div class="eyebrow" style="margin-bottom:6px">Reasoning used in each step</div><ul class="prose small" style="margin:0">${perStep}</ul></div>` : ""}
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px">The five kinds of proof</div>
+        <div class="tlegend">${TECHNIQUES.map(t => {
+          const on = used.includes(t.name) || a.steps.some(s => techName(s.technique) === t.name);
+          return `<div class="tcard ${on ? "used" : ""}">${on ? `<span class="usedtag">Used in this problem</span>` : ""}<h3>${esc(t.name)}</h3><p class="small" style="margin:0">${esc(t.plain)}</p><p class="small muted" style="margin:0"><strong>When:</strong> ${esc(t.clue)}</p></div>`;
+        }).join("")}</div>
+      </div>
+    </section>`;
+  }
+
+  function analyzePrompt(problem) { return P("analyze", [problem]); }
+
+  function clarifyPrompt(confusion) { return P("clarify", [confusion], true); }
+
+  function quizPrompt() { return P("quiz", [], true); }
+
+  function practicePrompt() { return P("practice", [], true); }
+
+  function gradePrompt(problem, reference, answer, strict) { return P("grade", [problem, reference, answer, !!strict]); }
+
+  // ---------- rendering ----------
+  function setStage(stage) { S.stage = stage; const t = T(); if (t.stages[stage] == null) t.stages[stage] = Date.now() - t.start; save(); render(); }
+
+  function renderStepper() {
+    const order = ["explain", "quiz", "practice", "rebuild", "done"];
+    stepper.hidden = !S || !!view;
+    homeBtn.hidden = !S && !view;
+    if (!S || view) return;
+    const idx = order.indexOf(S.stage);
+    stepper.querySelectorAll("li").forEach((li, i) => {
+      li.className = i < idx || S.stage === "done" ? "done" : i === idx ? "now" : "";
+    });
+  }
+
+  function render() {
+    renderStepper();
+    updateFeedbackBtn();
+    app.innerHTML = "";
+    if (view) {
+      ({ concepts: renderConcepts, adaptive: renderAdaptive, lesson: renderLesson }[view] || renderHome)();
+      typeset(app);
+      return;
+    }
+    if (!S && consent === null) return renderConsent();
+    if (!S) return renderHome();
+    ({ explain: renderExplain, quiz: renderQuiz, practice: renderPractice, rebuild: renderRebuild, done: renderDone }[S.stage] || renderHome)();
+    typeset(app);
+  }
+
+  // ---------- home ----------
+  async function renderHome() {
+    const frag = h(`
+      <div class="list">
+        ${introHidden() ? "" : `<section class="sheet" id="intro">
+          <div class="row" style="justify-content:space-between">
+            <div><div class="eyebrow">New here?</div><h2>How Proof Coach works</h2></div>
+            <button class="link" id="introHide">Hide this</button>
+          </div>
+          <ol class="welcome">
+            <li><strong>Give it a problem.</strong> Upload a screenshot or type it.</li>
+            <li><strong>Understand it.</strong> Plain words, everyday examples, and the proof step by step. Click <strong>?</strong> or <strong>🤔</strong> whenever you're stuck.</li>
+            <li><strong>Prove it yourself.</strong> An adaptive quiz, warm-up problems, then write the proof yourself and get it checked.</li>
+          </ol>
+          <div><button class="link" id="introGuide">Read the full guide</button></div>
+        </section>`}
+        ${homeSurveyHtml()}
+        ${practiceCardHtml()}
+        <section class="sheet">
+          <div>
+            <div class="eyebrow">New problem</div>
+            <h2>What are you trying to prove?</h2>
+          </div>
+          <div class="drop" id="drop">
+            <input type="file" id="shotFile" accept="image/*" hidden>
+            <button class="primary" id="shotBtn">Upload a screenshot</button>
+            <span class="muted small">of the problem from your homework or textbook. You can also drag an image here, or paste one into the box below.</span>
+            <img id="shotThumb" alt="Your screenshot" hidden>
+          </div>
+          <div id="shotStatus"></div>
+          <div class="feedback warn" id="shotOff" hidden>Screenshot upload isn't available for your account in this view, so please type the problem below. Plain words work fine, and LaTeX is optional.</div>
+          <div class="or">or type it</div>
+          <p class="muted prose small" style="margin:0">Write it in words, or put math in LaTeX between dollar signs, like <code>$\\epsilon &gt; 0$</code>.</p>
+          <label for="problemInput">Your problem</label>
+          <textarea id="problemInput" placeholder="Prove that ..."></textarea>
+          <div>
+            <div class="eyebrow" style="margin-bottom:6px">Preview</div>
+            <div class="preview" id="problemPreview"></div>
+          </div>
+          <div class="row">
+            <button class="primary" id="startBtn">Explain this problem</button>
+            <span class="muted small">Takes about a minute while Claude works out the full solution. The first time, you'll be asked for the access code.</span>
+          </div>
+          <div>
+            <div class="eyebrow" style="margin-bottom:8px">Or try an example</div>
+            <div class="chips" id="exampleChips"></div>
+          </div>
+        </section>
+        <section class="sheet" id="savedSheet" hidden>
+          <div class="eyebrow">Pick up where you left off</div>
+          <div class="saved" id="savedList"></div>
+        </section>
+      </div>`);
+    app.appendChild(frag);
+    const ih = document.getElementById("introHide");
+    if (ih) ih.onclick = () => { try { localStorage.setItem(INTRO_KEY, "1"); } catch {} document.getElementById("intro").remove(); };
+    const ig = document.getElementById("introGuide");
+    if (ig) ig.onclick = openGuide;
+    wireSurveyLinks(app);
+    const nn = document.getElementById("surveyNotNow");
+    if (nn) nn.onclick = () => { const s = lsAll()[nn.dataset.id]; if (s) { s.surveyDismissed = true; lsPut(s); } nn.closest("section").remove(); };
+    const hp = document.getElementById("homePractise");
+    if (hp) { hp.onclick = () => go("adaptive"); document.getElementById("homeConcepts").onclick = () => go("concepts"); }
+    const input = document.getElementById("problemInput");
+    const preview = document.getElementById("problemPreview");
+    let pt = null;
+    const updatePreview = () => { preview.innerHTML = rich(input.value) || '<span class="muted">Your problem will appear here with the math typeset.</span>'; typeset(preview); };
+    const keepDraft = () => lsSet(DRAFT_KEY, { text: input.value, mode: inputMode });
+    input.addEventListener("input", () => { inputMode = "typed"; keepDraft(); clearTimeout(pt); pt = setTimeout(updatePreview, 350); });
+    const draft = lsGet(DRAFT_KEY, null);
+    if (draft && draft.text) { input.value = draft.text; inputMode = draft.mode || "typed"; }
+    else { inputMode = "example"; input.value = EXAMPLES[0]; }
+    firstValue = input.value;
+    updatePreview();
+    if (reloadNotice) {
+      document.getElementById("startBtn").parentElement.after(h(`<div class="feedback warn">The page reloaded before your explanation finished. Your problem is still here, so press <strong>Explain this problem</strong> again.</div>`));
+      if (draft && draft.pending) lsSet(DRAFT_KEY, { text: draft.text, mode: draft.mode });
+    }
+    const chips = document.getElementById("exampleChips");
+    EXAMPLES.forEach(ex => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.textContent = ex.replace(/\$/g, "").replace(/\\frac\{1\}\{n\}/g, "1/n").replace(/\\sqrt\{2\}/g, "√2").replace(/\\to/g, "→");
+      b.onclick = () => { input.value = ex; inputMode = "example"; keepDraft(); updatePreview(); input.focus(); };
+      chips.appendChild(b);
+    });
+    document.getElementById("startBtn").onclick = () => startProblem(input.value.trim());
+    wireScreenshot(input, updatePreview); applyImgCaps();
+
+    const list = await listSessions();
+    const savedSheet = document.getElementById("savedSheet");
+    if (!savedSheet || !list.length) return;
+    const stageName = { explain: "Understand it", quiz: "Adaptive quiz", practice: "Warm-up problems", rebuild: "Rebuild the proof", done: "Solved" };
+    const box = document.getElementById("savedList");
+    list.slice(0, 12).forEach(item => {
+      const b = document.createElement("button");
+      b.innerHTML = `<span>${esc(item.title)}</span><span class="muted small">${esc(stageName[item.stage] || "")}</span>`;
+      b.onclick = () => { S = item.state; render(); window.scrollTo(0, 0); };
+      box.appendChild(b);
+    });
+    savedSheet.hidden = false;
+  }
+
+  const TRANSCRIBE = P("transcribe");
+
+  function wireScreenshot(input, updatePreview) {
+    const drop = document.getElementById("drop"), file = document.getElementById("shotFile");
+    const status = document.getElementById("shotStatus"), thumb = document.getElementById("shotThumb");
+    document.getElementById("shotBtn").onclick = () => file.click();
+    file.onchange = () => { if (file.files[0]) read(file.files[0]); file.value = ""; };
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", e => {
+      e.preventDefault(); drop.classList.remove("over");
+      const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith("image/"));
+      if (f) read(f);
+    });
+    input.addEventListener("paste", e => {
+      const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith("image/"));
+      if (f) { e.preventDefault(); read(f); }
+    });
+    async function read(f) {
+      if (busy) return;
+      if (!sample) { const si = document.getElementById("signin"); si.hidden = false; si.scrollIntoView({ block: "center" }); return; }
+      if (imgCaps === null) { shotIssue = "images_unavailable"; applyImgCaps(); document.getElementById("shotOff").scrollIntoView({ block: "center" }); return; }
+      busy = true;
+      try { thumb.src = URL.createObjectURL(f); thumb.hidden = false; } catch {}
+      status.innerHTML = "";
+      status.appendChild(loadingBlock("Reading the problem from your screenshot..."));
+      try {
+        const text = (await ask(TRANSCRIBE, { json: false, images: [await shrinkImage(f)] })).trim();
+        if (!text || text.includes("NO_PROBLEM_FOUND")) {
+          status.innerHTML = `<div class="feedback warn">I couldn't find a math problem in that image. Try a closer crop of the problem, or type it below.</div>`;
+        } else {
+          input.value = text; inputMode = "screenshot"; shotIssue = ""; lsSet(DRAFT_KEY, { text, mode: "screenshot" }); updatePreview();
+          status.innerHTML = `<div class="feedback good">Got it. Check the preview matches your screenshot, fix anything that's off, then press <strong>Explain this problem</strong>.</div>`;
+        }
+      } catch (e) {
+        shotIssue = (e && e.code) || "unknown";
+        if (shotIssue === "images_unavailable") { imgCaps = null; applyImgCaps(); }
+        status.innerHTML = `<div class="feedback bad">${esc(errorCopy(e))}</div>`;
+      } finally { busy = false; }
+    }
+  }
+
+  // Phone photos are often huge or in formats Claude won't take (like iPhone HEIC).
+  // Redraw the picture as a JPEG no bigger than 2000px a side; if the browser can't decode it, send it as is.
+  async function shrinkImage(f) {
+    try {
+      const url = URL.createObjectURL(f);
+      const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+      const ok = ["image/png", "image/jpeg"].includes(f.type) && k === 1 && f.size < 3e6;
+      if (ok) return f;
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const out = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+      return out || f;
+    } catch { return f; }
+  }
+
+  // Hide the upload box for viewers whose account can't send images to Claude.
+  function applyImgCaps() {
+    const off = imgCaps === null;
+    const drop = document.getElementById("drop"), note = document.getElementById("shotOff");
+    if (drop) drop.hidden = off;
+    if (note) note.hidden = !off;
+  }
+
+  async function startProblem(problem, anchorEl) {
+    if (!problem || busy) return;
+    if (!sample) {
+      if (capsReady) needSignin();
+      else showBanner("Still connecting to Claude. Try again in a moment.");
+      return;
+    }
+    busy = true;
+    const btn = anchorEl ? null : document.getElementById("startBtn");
+    if (btn) btn.disabled = true;
+    reloadNotice = false;
+    if (!anchorEl) lsSet(DRAFT_KEY, { text: problem, mode: inputMode, pending: true });
+    const loader = loadingBlock("Thinking about your problem...");
+    const note = h(`<p class="muted small" style="margin:4px 0 0">This usually takes 1 to 2 minutes, because the app writes the whole explanation, every proof step and every theorem at once. After that, everything is instant to read.</p>`).firstChild;
+    loader.appendChild(note);
+    (anchorEl || btn.parentElement).after(loader);
+    // Show real progress as the answer streams in, based on which part Claude is writing now.
+    const label = loader.querySelector("span");
+    const setMsg = m => { if (label.firstChild && label.firstChild.nodeType === 3) label.firstChild.textContent = m + " "; };
+    // If Claude hasn't started answering after a while, say why that may be and offer a way out.
+    const ctl = new AbortController();
+    let started = false;
+    const hint = h(`<div class="feedback warn" hidden style="flex-basis:100%">Still waiting for Claude to start. It may be busy, so give it a little longer. <button class="link" type="button">Stop waiting</button></div>`).firstChild;
+    hint.querySelector("button").onclick = () => ctl.abort();
+    loader.appendChild(hint);
+    const hintTimer = setTimeout(() => { if (!started) hint.hidden = false; }, 25000);
+    const giveUp = setTimeout(() => { if (!started) ctl.abort(); }, 180000);
+    const progress = ({ text }) => {
+      if (!started) { started = true; hint.hidden = true; }
+      const has = k => text.includes(`"${k}"`);
+      const steps = (text.match(/"technique_why"/g) || []).length;
+      if (has("related")) setMsg("Almost done...");
+      else if (has("concepts")) setMsg(`Wrote ${steps} proof steps. Now listing the theorems and definitions it uses...`);
+      else if (has("steps")) setMsg(`Writing the proof, step ${steps + 1}...`);
+      else if (has("strategy")) setMsg("Choosing the best way to reason...");
+      else if (has("words")) setMsg("Decoding the math words...");
+      else if (has("story")) setMsg("Writing an everyday story for the idea...");
+      else setMsg("Starting to write...");
+    };
+    try {
+      let a;
+      try { a = await ask(analyzePrompt(problem), { tier: "default", onText: progress, signal: ctl.signal }); }
+      finally { clearTimeout(hintTimer); clearTimeout(giveUp); }
+      if (!a || !Array.isArray(a.steps) || !Array.isArray(a.concepts)) throw { code: "invalid_json" };
+      a.related = Array.isArray(a.related) ? a.related : [];
+      if (!a.steps.length) { loader.replaceWith(h(`<div class="feedback warn prose">${rich(a.plain)}</div>`)); return; }
+      S = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), problem, createdAt: Date.now(), stage: "explain", analysis: a, clarifications: [] };
+      a.concepts.forEach(c => noteConcept(c, 0, "met in a problem"));
+      { const t = T(); t.input = anchorEl ? "practice" : inputMode + (shotIssue && inputMode !== "screenshot" ? `; screenshot failed: ${shotIssue}` : ""); t.stages.explain = 0; }
+      view = null;
+      if (!anchorEl) lsSet(DRAFT_KEY, null);
+      save(); render(); window.scrollTo(0, 0);
+    } catch (e) {
+      if (!anchorEl) { const d = lsGet(DRAFT_KEY, null); if (d) lsSet(DRAFT_KEY, { text: d.text, mode: d.mode }); }
+      const msg = e && e.code === "cancelled" && !started
+        ? "Claude never started answering, so I stopped waiting. Please try again in a few minutes. If it keeps happening, tell the person who shared this app. (code: no_response)"
+        : errorCopy(e);
+      if (msg) loader.replaceWith(h(`<div class="feedback bad">${esc(msg)}</div>`)); else loader.remove();
+    } finally { busy = false; if (btn && btn.isConnected) btn.disabled = false; }
+  }
+
+  // ---------- stage 1: explain ----------
+  function renderExplain() {
+    const a = S.analysis;
+    const frag = h(`
+      <div class="list">
+        <section class="sheet">
+          <div class="eyebrow">The problem</div>
+          <div class="prose">${rich(S.problem)}</div>
+        </section>
+        <section class="sheet">
+          <div class="eyebrow">In plain words</div>
+          <h2>${esc(a.title || "What this problem is asking")}</h2>
+          ${a.story ? `<div><div class="eyebrow" style="margin-bottom:6px">Picture it</div><div class="story prose">${rich(a.story)}</div></div>` : ""}
+          <div><div class="eyebrow" style="margin-bottom:6px">What the problem wants you to show</div><div class="prose">${rich(a.plain)}</div></div>
+          ${a.try_it || (a.words && a.words.length) ? `<div class="kidgrid">
+            ${a.try_it ? `<div class="trybox"><div class="eyebrow" style="margin-bottom:6px">Try it with real numbers</div><div class="prose">${rich(a.try_it)}</div></div>` : ""}
+            ${a.words && a.words.length ? `<div class="trybox"><div class="eyebrow" style="margin-bottom:8px">Math words, decoded</div><dl class="words">${a.words.map(w => `<dt>${inline(w.word)}</dt><dd>${inline(w.meaning)}</dd>`).join("")}</dl></div>` : ""}
+          </div>` : ""}
+        </section>
+        ${strategyHtml(a)}
+        <section class="sheet">
+          <div class="eyebrow">Step-by-step solution</div>
+          <h2>How to solve it</h2>
+          <div class="list" id="steps"></div>
+        </section>
+        <section class="sheet">
+          <div class="eyebrow">What you need to know</div>
+          <h2>Definitions, axioms, theorems and lemmas</h2>
+          <div class="list" id="concepts"></div>
+        </section>
+        <section class="sheet" id="clarify"></section>
+      </div>`);
+    app.appendChild(frag);
+    const steps = document.getElementById("steps");
+    a.steps.forEach((s, i) => {
+      const uses = (s.uses || []).map(id => conceptById(id)?.name).filter(Boolean);
+      steps.appendChild(h(`
+        <div>
+          <h3>Step ${i + 1}. ${esc(s.title)}</h3>
+          ${uses.length ? `<div class="uses">uses: ${esc(uses.join(" · "))}</div>` : ""}
+          ${s.technique ? `<div class="technique" style="margin-top:6px"><span class="tchip">${esc(techName(s.technique))}</span><span class="muted">${inline(s.technique_why || "")}</span></div>` : ""}
+          <div class="pair" style="margin-top:8px">
+            <div class="formal"><div class="tag">The math</div><div class="prose">${rich(s.math)}</div>${helpArea(i, "math")}</div>
+            <div class="plainside"><div class="tag">What it means</div><div class="prose">${rich(s.plain)}</div>${helpArea(i, "plain")}</div>
+          </div>
+        </div>`));
+    });
+    a.steps.forEach((s, i) => { renderHelp(i, "math"); renderHelp(i, "plain"); });
+    wireStepHelp(steps);
+    const cbox = document.getElementById("concepts");
+    a.concepts.forEach(c => {
+      cbox.appendChild(h(`
+        <div>
+          <div class="concept-head"><h3>${esc(c.name)}</h3><span class="kind">${esc(c.kind || "")}</span></div>
+          <div class="pair" style="margin-top:8px">
+            <div class="formal"><div class="tag">Formal statement</div><div class="prose">${rich(c.statement)}</div></div>
+            <div class="plainside"><div class="tag">In plain words</div><div class="prose">${rich(c.plain)}</div></div>
+          </div>
+          <p class="why prose" style="margin:10px 0 0"><strong>Why we need it here:</strong> ${inline(c.why)}</p>
+        </div>`));
+    });
+    renderClarify();
+  }
+
+  // ---------- "?" and "🤔" on each solution step ----------
+  // Each side of each step keeps one thread of help, oldest first. The two icons sit
+  // under the newest reply until the student clicks "Got it".
+  function helpState(i, side) {
+    S.help = S.help || {};
+    const k = i + ":" + side;
+    const st = S.help[k] || (S.help[k] = { thread: [], open: false, draft: "", done: false });
+    if (!st.thread) {   // saved before threads existed
+      st.thread = [...(st.more || []).map(text => ({ type: "more", text })), ...(st.tries || []).map(t => ({ type: "try", ...t }))];
+      delete st.more; delete st.tries;
+    }
+    return st;
+  }
+  function helpArea(i, side) { return `<div class="helpout" id="help-${i}-${side}"></div>`; }
+  function bullets(title, xs) {
+    return xs && xs.length ? `<p style="margin:8px 0 4px"><strong>${title}</strong></p><ul>${xs.map(x => `<li>${inline(x)}</li>`).join("")}</ul>` : "";
+  }
+  function tryHtml(t) {
+    const fb = t.fb || {};
+    const cls = fb.verdict === "right" ? "good" : fb.verdict === "partly" ? "warn" : "bad";
+    const head = fb.verdict === "right" ? "You've got it." : fb.verdict === "partly" ? "Partly right." : "Not quite yet.";
+    return `<div class="helpnote">
+      <div class="eyebrow">Your explanation</div>
+      <div class="prose small">${rich(t.text)}</div>
+      <div class="feedback ${cls} prose">
+        <p><strong>${head}</strong> ${inline(fb.summary)}</p>
+        ${bullets("What you got right", fb.good)}
+        ${bullets("What to fix", fb.fix)}
+        ${fb.verdict !== "right" && fb.better ? `<p style="margin:8px 0 4px"><strong>A corrected version:</strong></p>${rich(fb.better)}` : ""}
+      </div></div>`;
+  }
+  function verdictPill(v) {
+    if (v === "right") return `<span class="pill ok">Right</span>`;
+    if (v === "partly") return `<span class="pill" style="border-color:var(--warn);color:var(--warn)">Partly right</span>`;
+    if (v === "wrong") return `<span class="pill miss">Not quite yet</span>`;
+    return "";
+  }
+  function renderHelp(i, side) {
+    const box = document.getElementById(`help-${i}-${side}`);
+    if (!box) return;
+    const st = helpState(i, side);
+    const what = side === "math" ? "the math" : "what it means";
+    let n = 0;
+    let html = `<div class="chat">` + st.thread.map(t => {
+      if (t.type === "more") return `<div class="helpnote"><div class="eyebrow">Explained another way${++n > 1 ? " (" + n + ")" : ""}</div><div class="prose">${rich(t.text)}</div></div>`;
+      if (t.type === "try") return tryHtml(t);
+      if (t.role === "student") return `<div class="bubble me"><div class="who">You</div><div class="prose">${rich(t.text)}</div></div>`;
+      return `<div class="bubble tutor"><div class="who">Tutor ${verdictPill(t.verdict)}</div><div class="prose">${rich(t.text)}</div></div>`;
+    }).join("") + `</div>`;
+    if (st.done) {
+      html += `<div class="row small"><span class="pill ok">Understood</span><button class="link" data-help="reopen" data-i="${i}" data-side="${side}">I have more questions</button></div>`;
+    } else {
+      if (st.open) html += `<div class="helpnote">
+        <label for="try-${i}-${side}">Explain it in your own words, or ask about anything that confuses you</label>
+        <textarea id="try-${i}-${side}" data-draft="${i}:${side}" placeholder="I think this means... / Why do we...? / I'm not sure about...">${esc(st.draft)}</textarea>
+        <div class="row"><button class="primary" data-help="submit" data-i="${i}" data-side="${side}">Submit</button><span class="muted small">⌘ + Enter also submits</span><button class="link" data-help="cancel" data-i="${i}" data-side="${side}">Close chat</button></div>
+      </div>`;
+      // After 5 re-explanations, nudge toward 🤔: finding the exact confusion helps more than another version.
+      if (!st.open && st.thread.filter(t => t.type === "more").length >= 5) html += `<div class="feedback warn">Still stuck? Tap <strong>🤔</strong> and tell me which part confuses you. Pinpointing it usually helps more than another explanation.</div>`;
+      html += `<div class="helpbar">
+        <button class="iconbtn" data-help="ask" data-i="${i}" data-side="${side}" title="I don't understand ${what}. Explain more." aria-label="I don't understand ${what}. Explain more.">?</button>
+        ${st.open ? "" : `<button class="iconbtn" data-help="try" data-i="${i}" data-side="${side}" title="Talk it through: explain ${what} in your own words or ask a question" aria-label="Talk it through: explain ${what} in your own words or ask a question">🤔</button>`}
+        ${st.thread.length ? `<button class="gotit" data-help="done" data-i="${i}" data-side="${side}">Got it</button>` : ""}
+      </div>`;
+    }
+    box.innerHTML = html;
+    typeset(box);
+  }
+  function threadTranscript(st) {
+    return st.thread.map(t => {
+      if (t.type === "more") return `Tutor (extra explanation): ${t.text}`;
+      if (t.type === "try") return `Student: ${t.text}\nTutor: ${(t.fb && t.fb.summary) || ""} ${((t.fb && t.fb.fix) || []).join(" ")}`;
+      return `${t.role === "student" ? "Student" : "Tutor"}: ${t.text}`;
+    }).join("\n\n");
+  }
+  function chatPrompt(i, side, st, message) { return P("chat", [i, side, stThread(st), message], true); }
+  function explainMorePrompt(i, side, st) { return P("more", [i, side, stThread(st)], true); }
+  function wireStepHelp(container) {
+    container.addEventListener("input", e => {
+      const k = e.target.dataset && e.target.dataset.draft;
+      if (!k) return;
+      const [i, side] = k.split(":");
+      helpState(+i, side).draft = e.target.value;
+      save();
+    });
+    container.addEventListener("keydown", e => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && e.target.dataset && e.target.dataset.draft) {
+        e.preventDefault();
+        const btn = e.target.closest(".helpnote").querySelector('[data-help="submit"]');
+        if (btn) btn.click();
+      }
+    });
+    container.addEventListener("click", async e => {
+      const b = e.target.closest("[data-help]");
+      if (!b) return;
+      const i = +b.dataset.i, side = b.dataset.side, act = b.dataset.help, st = helpState(i, side);
+      const box = document.getElementById(`help-${i}-${side}`);
+      if (act === "try") {
+        st.open = true; save(); renderHelp(i, side);
+        const ta = document.getElementById(`try-${i}-${side}`); if (ta) ta.focus();
+        return;
+      }
+      if (act === "cancel") { st.open = false; save(); renderHelp(i, side); return; }
+      if (act === "done") { st.done = true; T().got++; save(); renderHelp(i, side); return; }
+      if (act === "reopen") { st.done = false; save(); renderHelp(i, side); return; }
+      if (busy) return;
+      if (act === "ask") {
+        busy = true;
+        const bar = b.closest(".helpbar");
+        bar.querySelectorAll("button").forEach(x => x.disabled = true);
+        const l = loadingBlock("Finding another way to explain this...");
+        bar.after(l);
+        try {
+          st.thread.push({ type: "more", text: await ask(explainMorePrompt(i, side, st), { json: false, tier: "quick" }), t: Date.now() });
+          (S.analysis.steps[i].uses || []).forEach(id => noteConcept(conceptById(id), -0.5, "needed ? on a step"));
+          { const t = T(), k = (i + 1) + (side === "math" ? "m" : "p"); t.q[k] = (t.q[k] || 0) + 1; }
+          save(); renderHelp(i, side);
+        } catch (err) {
+          l.replaceWith(h(`<div class="feedback bad">${esc(errorCopy(err))}</div>`));
+          bar.querySelectorAll("button").forEach(x => x.disabled = false);
+        } finally { busy = false; }
+        return;
+      }
+      if (act === "submit") {
+        const ta = document.getElementById(`try-${i}-${side}`);
+        const text = ta.value.trim();
+        if (!text) { ta.focus(); return; }
+        busy = true; b.disabled = true;
+        const l = loadingBlock("Thinking about your message...");
+        b.parentElement.after(l);
+        try {
+          const r = await ask(chatPrompt(i, side, st, text), { tier: "quick" });
+          st.thread.push({ type: "chat", role: "student", text, t: Date.now() });
+          st.thread.push({ type: "chat", role: "tutor", text: r.reply || "", verdict: r.kind === "check" ? (r.verdict || "") : "", t: Date.now() });
+          T().chat.push(`s${i + 1}${side === "math" ? "m" : "p"}:${r.kind === "check" ? ({ right: "R", partly: "P", wrong: "W" }[r.verdict] || "?") : "Q"}`);
+          if (r.kind === "check") {
+            const d = { right: 1, partly: -0.25, wrong: -1 }[r.verdict] || 0;
+            if (d) (S.analysis.steps[i].uses || []).forEach(id => noteConcept(conceptById(id), d, "🤔 explanation: " + r.verdict));
+          }
+          st.draft = "";
+          save(); renderHelp(i, side);
+          const nt = document.getElementById(`try-${i}-${side}`); if (nt) nt.focus({ preventScroll: true });
+        } catch (err) { l.replaceWith(h(`<div class="feedback bad">${esc(errorCopy(err))}</div>`)); b.disabled = false; }
+        finally { busy = false; }
+      }
+    });
+  }
+
+  function renderClarify() {
+    const box = document.getElementById("clarify");
+    box.innerHTML = "";
+    S.clarifications.forEach((c, i) => {
+      box.appendChild(h(`<div class="attempt">
+        <div class="eyebrow">Another way to see it${S.clarifications.length > 1 ? " (" + (i + 1) + ")" : ""}</div>
+        ${c.q ? `<p class="muted small" style="margin:0">You asked about: ${esc(c.q)}</p>` : ""}
+        <div class="prose">${rich(c.a)}</div></div>`));
+    });
+    box.appendChild(h(`
+      <div class="list" style="gap:12px">
+        <h2>Does this make sense?</h2>
+        <div class="row">
+          <button class="primary" id="gotIt">Got it</button>
+          <button id="notYet">I still don't understand</button>
+        </div>
+        <div id="confuseBox" hidden class="list" style="gap:10px">
+          <label for="confusion">What part is confusing? (optional)</label>
+          <textarea id="confusion" style="min-height:80px" placeholder="e.g. I don't get why we pick N bigger than 1/ε"></textarea>
+          <div class="row"><button class="primary" id="explainAgain">Explain it more simply</button></div>
+        </div>
+      </div>`));
+    document.getElementById("gotIt").onclick = () => setStage("quiz");
+    document.getElementById("notYet").onclick = () => {
+      T().notYet++; save(); document.getElementById("confuseBox").hidden = false; document.getElementById("confusion").focus(); };
+    document.getElementById("explainAgain").onclick = async () => {
+      if (busy) return; busy = true;
+      const btn = document.getElementById("explainAgain"); btn.disabled = true;
+      const q = document.getElementById("confusion").value.trim();
+      const loader = loadingBlock("Finding a simpler way to explain it...");
+      btn.after(loader);
+      try {
+        const text = await ask(clarifyPrompt(q), { json: false, tier: "quick" });
+        S.clarifications.push({ q, a: text }); save();
+        renderClarify(); typeset(box);
+      } catch (e) { loader.replaceWith(h(`<div class="feedback bad">${esc(errorCopy(e))}</div>`)); btn.disabled = false; }
+      finally { busy = false; }
+    };
+    typeset(box);
+  }
+
+  // ---------- stage 2: adaptive quiz ----------
+  function makeQueueItem(qi) { return { qi, form: Math.random() < 0.5 ? "math" : "plain" }; }
+
+  async function ensureQuiz() {
+    if (S.quiz) return true;
+    const loader = loadingBlock("Writing practice examples for each concept...");
+    app.appendChild(loader);
+    try {
+      const r = await ask(quizPrompt(), { tier: "quick" });
+      const items = (r.items || []).filter(it => S.analysis.concepts.some(c => c.id === it.concept));
+      if (!items.length) throw { code: "invalid_json" };
+      // first example of each concept, in random order
+      const first = [];
+      S.analysis.concepts.forEach(c => { const i = items.findIndex(it => it.concept === c.id); if (i >= 0) first.push(i); });
+      S.quiz = { items, used: first.slice(), queue: shuffle(first).map(makeQueueItem), answered: null, log: [], mastered: {} };
+      save();
+      return true;
+    } catch (e) {
+      loader.replaceWith(h(`<div class="sheet"><div class="feedback bad">${esc(errorCopy(e))}</div><div class="row"><button class="primary" id="retryQuiz">Try again</button></div></div>`));
+      document.getElementById("retryQuiz").onclick = render;
+      return false;
+    }
+  }
+
+  function quizStats() {
+    const q = S.quiz, right = q.log.filter(l => l.ok).length;
+    return { right, wrong: q.log.length - right, total: q.log.length };
+  }
+
+  async function renderQuiz() {
+    if (!S.quiz) { if (!(await ensureQuiz())) return; app.innerHTML = ""; }
+    const q = S.quiz;
+    const st = quizStats();
+    const concepts = S.analysis.concepts;
+    const frag = h(`
+      <div class="list">
+        <section class="sheet">
+          <div class="row" style="justify-content:space-between">
+            <div><div class="eyebrow">Adaptive quiz</div><h2>Which concept is this?</h2></div>
+            <div class="stats">
+              <div class="stat"><b>${st.right}</b><span class="muted small">right</span></div>
+              <div class="stat"><b>${st.wrong}</b><span class="muted small">wrong</span></div>
+              <div class="stat"><b>${q.queue.length}</b><span class="muted small">left</span></div>
+            </div>
+          </div>
+          <div class="mastery">${concepts.map(c => `<span class="pill ${q.mastered[c.id] === true ? "ok" : q.mastered[c.id] === false ? "miss" : ""}">${esc(c.name)}</span>`).join("")}</div>
+          <p class="muted small" style="margin:0">Each example is shown either in math or in plain words. Get every concept right to finish. Anything you miss comes back later.</p>
+        </section>
+        <section class="sheet" id="qcard"></section>
+      </div>`);
+    app.appendChild(frag);
+    const card = document.getElementById("qcard");
+    if (!q.queue.length) return renderQuizDone(card);
+
+    const cur = q.queue[0];
+    const item = q.items[cur.qi];
+    const correct = conceptById(item.concept);
+    // options: the right concept plus up to 3 others, preferring other learned concepts, then commonly-confused ones
+    let pool = shuffle(concepts.filter(c => c.id !== correct.id)).slice(0, 2);
+    pool = pool.concat(shuffle(S.analysis.related)).slice(0, 3);
+    if (!cur.options) { cur.options = shuffle([correct.id, ...pool.map(c => c.id)]); save(); }
+    card.appendChild(h(`
+      <div class="quizcard">
+        <div class="eyebrow">${cur.form === "math" ? "Example, in math" : "Example, in plain words"}</div>
+        <div class="example ${cur.form} prose">${rich(item[cur.form])}</div>
+        <div class="choices" id="choices"></div>
+        <div id="qfeedback"></div>
+      </div>`));
+    const choices = document.getElementById("choices");
+    cur.options.forEach(id => {
+      const c = conceptById(id); if (!c) return;
+      const b = document.createElement("button");
+      b.className = "choice"; b.textContent = c.name; b.dataset.id = id;
+      b.onclick = () => answerQuiz(id);
+      choices.appendChild(b);
+    });
+    typeset(app);
+  }
+
+  function answerQuiz(chosenId) {
+    const q = S.quiz, cur = q.queue[0], item = q.items[cur.qi];
+    const correct = conceptById(item.concept), chosen = conceptById(chosenId);
+    const ok = chosenId === item.concept;
+    q.log.push({ qi: cur.qi, chosen: chosenId, ok, form: cur.form, t: Date.now() });
+    noteConcept(correct, ok ? 1 : -1, ok ? "quiz right" : "quiz wrong");
+    { const t = T(); if (ok) t.quizR++; else t.quizW++; }
+    document.querySelectorAll("#choices .choice").forEach(b => {
+      b.disabled = true;
+      if (b.dataset.id === item.concept) b.classList.add("right");
+      else if (b.dataset.id === chosenId) b.classList.add("wrong");
+    });
+    const otherForm = cur.form === "math" ? "plain" : "math";
+    let html;
+    q.queue.shift();
+    if (ok) {
+      q.mastered[item.concept] = true;
+      html = `<div class="feedback good prose"><p><strong>Right, it's ${esc(correct.name)}.</strong> ${inline(item.why)}</p>
+        <details><summary>See it ${otherForm === "math" ? "in math" : "in plain words"}</summary><div style="margin-top:8px">${rich(item[otherForm])}</div></details></div>`;
+    } else {
+      q.mastered[item.concept] = false;
+      // bring this concept back later, with a fresh example if one is left
+      let next = q.items.findIndex((it, i) => it.concept === item.concept && !q.used.includes(i));
+      if (next < 0) next = cur.qi; else q.used.push(next);
+      q.queue.splice(Math.min(q.queue.length, 2), 0, makeQueueItem(next));
+      html = `<div class="feedback bad prose">
+        <p><strong>Not quite. You picked ${esc(chosen?.name || "that")}, but the answer is ${esc(correct.name)}.</strong></p>
+        <p><strong>Why not ${esc(chosen?.name || "that")}:</strong> ${inline(chosen?.plain || "")} That isn't what this example is about.</p>
+        <p><strong>Why ${esc(correct.name)}:</strong> ${inline(item.why)}</p>
+        <p class="small">You'll see ${esc(correct.name)} again soon.</p></div>`;
+    }
+    save();
+    const fb = document.getElementById("qfeedback");
+    fb.innerHTML = html + `<div class="row" style="margin-top:12px"><button class="primary" id="nextQ">${q.queue.length ? "Next example" : "See my results"}</button></div>`;
+    document.getElementById("nextQ").onclick = render;
+    document.getElementById("nextQ").focus();
+    typeset(fb);
+  }
+
+  function renderQuizDone(card) {
+    const st = quizStats();
+    const pct = st.total ? Math.round(100 * st.right / st.total) : 0;
+    card.appendChild(h(`
+      <div class="list" style="gap:14px">
+        <div class="feedback good prose"><p><strong>You got every concept right.</strong> Overall you answered ${st.right} of ${st.total} on the first try or after a retry (${pct}%).</p></div>
+        <p class="prose" style="margin:0">Next, you'll use these tools on a few problems that are easier than yours.</p>
+        <div class="row">
+          <button class="primary" id="toPractice">I'm ready for warm-up problems</button>
+          <button id="redoQuiz">Practise the concepts again</button>
+        </div>
+      </div>`));
+    document.getElementById("toPractice").onclick = () => setStage("practice");
+    document.getElementById("redoQuiz").onclick = () => {
+      const q = S.quiz;
+      const order = shuffle(S.analysis.concepts.map(c => {
+        const unused = q.items.findIndex((it, i) => it.concept === c.id && !q.used.includes(i));
+        const i = unused >= 0 ? unused : q.items.findIndex(it => it.concept === c.id);
+        if (unused >= 0) q.used.push(unused);
+        return i;
+      }).filter(i => i >= 0));
+      q.queue = order.map(makeQueueItem); q.mastered = {};
+      save(); render();
+    };
+  }
+
+  // ---------- stage 3: practice ----------
+  async function renderPractice() {
+    if (!S.practice) {
+      const loader = loadingBlock("Writing warm-up problems that are easier than yours...");
+      app.appendChild(loader);
+      try {
+        const r = await ask(practicePrompt(), { tier: "quick" });
+        if (!r.problems || !r.problems.length) throw { code: "invalid_json" };
+        S.practice = { problems: r.problems.map(p => ({ ...p, attempts: [], solved: false, showHint: false })), current: 0 };
+        save(); app.innerHTML = "";
+      } catch (e) {
+        loader.replaceWith(h(`<div class="sheet"><div class="feedback bad">${esc(errorCopy(e))}</div><div class="row"><button class="primary" id="retryP">Try again</button></div></div>`));
+        document.getElementById("retryP").onclick = render;
+        return;
+      }
+    }
+    const P = S.practice, p = P.problems[P.current];
+    const uses = (p.uses || []).map(id => conceptById(id)?.name).filter(Boolean);
+    app.appendChild(h(`
+      <div class="list">
+        <section class="sheet">
+          <div class="row" style="justify-content:space-between">
+            <div><div class="eyebrow">Warm-up ${P.current + 1} of ${P.problems.length}</div><h2>Solve this one</h2></div>
+            <div class="mastery">${P.problems.map((x, i) => `<button class="pill ${x.solved ? "ok" : ""}" data-i="${i}" style="${i === P.current ? "border-color:var(--accent)" : ""}">${i + 1}</button>`).join("")}</div>
+          </div>
+          <div class="example math prose">${rich(p.problem)}</div>
+          ${uses.length ? `<div class="uses">tools to use: ${esc(uses.join(" · "))}</div>` : ""}
+          <div>${p.showHint ? `<div class="feedback warn prose"><strong>Hint:</strong> ${inline(p.hint)}</div>` : `<button class="link" id="hintBtn">Show a hint</button>`}</div>
+          <label for="pAnswer">Your solution</label>
+          <textarea id="pAnswer" placeholder="Write your proof. Use $...$ for math if you like."></textarea>
+          <div class="preview" id="pPreview"></div>
+          <div class="row"><button class="primary" id="checkP">Check my solution</button></div>
+          <div id="pResult" class="list" style="gap:12px"></div>
+        </section>
+        <section class="sheet">
+          <div class="row" style="justify-content:space-between">
+            <p class="prose" style="margin:0">When you feel ready, try rebuilding the full solution to your original problem.</p>
+            <button id="toRebuild" class="${P.problems.every(x => x.solved) ? "primary" : ""}">I'm ready to rebuild my proof</button>
+          </div>
+        </section>
+      </div>`));
+    app.querySelectorAll(".mastery button[data-i]").forEach(b => b.onclick = () => { P.current = +b.dataset.i; save(); render(); });
+    const hb = document.getElementById("hintBtn"); if (hb) hb.onclick = () => { p.showHint = true; T().warmHints++; save(); render(); };
+    document.getElementById("toRebuild").onclick = () => setStage("rebuild");
+    wireAnswer("pAnswer", "pPreview", p.draft, v => { p.draft = v; save(); });
+    renderAttempts(document.getElementById("pResult"), p.attempts, p.solved ? p.solution : null);
+    typeset(app);
+    document.getElementById("checkP").onclick = () => grade({
+      problem: p.problem, reference: p.solution, inputId: "pAnswer", btnId: "checkP", resultId: "pResult", strict: false,
+      onResult: fb => {
+        p.attempts.push(fb.attempt);
+        const okW = fb.complete || fb.score >= 90;
+        { const t = T(); t.warmAtt++; if (okW && !p.solved) t.warmSolved++; }
+        if (!p.solved) (p.uses || []).forEach(id => noteConcept(conceptById(id), okW ? 1 : fb.score < 60 ? -0.5 : 0, "warm-up"));
+        if (okW) p.solved = true;
+        p.draft = ""; save(); render();
+      }
+    });
+  }
+
+  function wireAnswer(inputId, previewId, draft, onDraft) {
+    const input = document.getElementById(inputId), prev = document.getElementById(previewId);
+    input.value = draft || "";
+    let t = null;
+    const up = () => { prev.innerHTML = input.value.trim() ? rich(input.value) : '<span class="muted small">Your typeset solution appears here.</span>'; typeset(prev); };
+    input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { up(); onDraft(input.value); }, 400); });
+    up();
+  }
+
+  function attemptHtml(a, n) {
+    const fb = a.feedback;
+    const cls = fb.complete ? "good" : fb.score >= 60 ? "warn" : "bad";
+    const list = (title, xs) => xs && xs.length ? `<p style="margin:8px 0 4px"><strong>${title}</strong></p><ul>${xs.map(x => `<li>${inline(x)}</li>`).join("")}</ul>` : "";
+    return `<div class="attempt">
+      <div class="row" style="justify-content:space-between"><div class="eyebrow">Attempt ${n}</div><span class="small" style="font-variant-numeric:tabular-nums">${fb.score}/100</span></div>
+      <div class="meter"><i style="width:${Math.max(0, Math.min(100, fb.score))}%"></i></div>
+      <details><summary>Your answer</summary><div class="prose" style="margin-top:8px">${rich(a.answer)}</div></details>
+      <div class="feedback ${cls} prose">
+        <p><strong>${fb.complete ? "Correct and complete." : "Not complete yet."}</strong> ${inline(fb.summary)}</p>
+        ${list("What you got right", fb.right)}
+        ${list("What went wrong", fb.wrong)}
+        ${list("What's missing", fb.missing)}
+        ${!fb.complete && fb.next ? `<p style="margin-top:8px"><strong>Try next:</strong> ${inline(fb.next)}</p>` : ""}
+      </div></div>`;
+  }
+
+  function renderAttempts(box, attempts, solution) {
+    box.innerHTML = attempts.slice().reverse().map((a, i) => attemptHtml(a, attempts.length - i)).join("");
+    if (solution) box.insertAdjacentHTML("afterbegin", `<details class="attempt"><summary>Compare with a model solution</summary><div class="prose" style="margin-top:8px">${rich(solution)}</div></details>`);
+    typeset(box);
+  }
+
+  async function grade({ problem, reference, inputId, btnId, resultId, strict, onResult }) {
+    const answer = document.getElementById(inputId).value.trim();
+    const box = document.getElementById(resultId);
+    if (!answer) { box.prepend(h(`<div class="feedback warn">Write your solution first, then check it.</div>`)); return; }
+    if (busy) return; busy = true;
+    const btn = document.getElementById(btnId); btn.disabled = true;
+    const loader = loadingBlock("Checking your solution step by step...");
+    box.prepend(loader);
+    try {
+      const fb = await ask(gradePrompt(problem, reference, answer, strict), { tier: strict ? "complex" : "default" });
+      fb.score = Math.round(Number(fb.score) || 0);
+      fb.complete = !!fb.complete;
+      onResult({ ...fb, attempt: { answer, feedback: fb, t: Date.now() } });
+    } catch (e) {
+      loader.replaceWith(h(`<div class="feedback bad">${esc(errorCopy(e))}</div>`));
+      btn.disabled = false;
+    } finally { busy = false; }
+  }
+
+  // ---------- stage 4: rebuild ----------
+  function referenceSolution() { return S.analysis.steps.map((s, i) => `Step ${i + 1} (${s.title}): ${s.math}`).join("\n"); }
+
+  function renderRebuild() {
+    S.rebuild = S.rebuild || { attempts: [], draft: "" };
+    const R = S.rebuild;
+    const best = R.attempts.reduce((m, a) => Math.max(m, a.feedback.score), 0);
+    app.appendChild(h(`
+      <div class="list">
+        <section class="sheet">
+          <div class="eyebrow">Rebuild the proof</div>
+          <h2>Now solve your original problem</h2>
+          <div class="example math prose">${rich(S.problem)}</div>
+          <p class="muted prose" style="margin:0">Write the full solution from memory, using the tools you practised. Claude will compare it with the solution from the start and tell you what's right, what's wrong and what's missing. Keep trying until it's complete.</p>
+          ${R.attempts.length ? `<div class="row small"><span>Best so far: <strong style="font-variant-numeric:tabular-nums">${best}/100</strong></span></div>` : ""}
+          <div class="mastery">${S.analysis.concepts.map(c => `<span class="pill">${esc(c.name)}</span>`).join("")}</div>
+          <label for="rAnswer">Your solution</label>
+          <textarea id="rAnswer" style="min-height:220px" placeholder="Proof. Let ε > 0 ..."></textarea>
+          <div class="preview" id="rPreview"></div>
+          <div class="row"><button class="primary" id="checkR">Check my proof</button><button class="link" id="backPractice">Back to warm-ups</button></div>
+          <div id="rResult" class="list" style="gap:12px"></div>
+        </section>
+      </div>`));
+    wireAnswer("rAnswer", "rPreview", R.draft, v => { R.draft = v; save(); });
+    renderAttempts(document.getElementById("rResult"), R.attempts, null);
+    document.getElementById("backPractice").onclick = () => setStage("practice");
+    document.getElementById("checkR").onclick = () => grade({
+      problem: S.problem, reference: referenceSolution(), inputId: "rAnswer", btnId: "checkR", resultId: "rResult", strict: true,
+      onResult: fb => {
+        R.attempts.push(fb.attempt);
+        { const t = T(); t.rbAtt++; t.rbBest = Math.max(t.rbBest, fb.score); if (fb.complete) t.rbDone = true; }
+        if (fb.complete) {
+          S.analysis.concepts.forEach(c => noteConcept(c, R.attempts.length === 1 ? 2 : 1, "rebuilt the proof"));
+          R.solvedAt = Date.now(); setStage("done"); return;
+        }
+        save(); render();
+      }
+    });
+  }
+
+  // ---------- done ----------
+  function renderDone() {
+    const R = S.rebuild, st = S.quiz ? quizStats() : { right: 0, total: 0 };
+    const solvedWarmups = S.practice ? S.practice.problems.filter(p => p.solved).length : 0;
+    app.appendChild(h(`
+      <div class="list">
+        <section class="sheet">
+          <div class="eyebrow">Solved</div>
+          <h2>You proved it yourself.</h2>
+          <div class="stats">
+            <div class="stat"><b>${R.attempts.length}</b><span class="muted small">${R.attempts.length === 1 ? "attempt" : "attempts"} at the full proof</span></div>
+            <div class="stat"><b>${st.right}/${st.total}</b><span class="muted small">concept questions right</span></div>
+            <div class="stat"><b>${solvedWarmups}/${S.practice ? S.practice.problems.length : 0}</b><span class="muted small">warm-ups solved</span></div>
+          </div>
+          <div class="prose">${R.attempts.length ? attemptHtml(R.attempts[R.attempts.length - 1], R.attempts.length) : ""}</div>
+          <details><summary>Compare with the solution from the start</summary>
+            <div class="list" style="margin-top:12px">${S.analysis.steps.map((s, i) => `<div><h3>Step ${i + 1}. ${esc(s.title)}</h3><div class="prose">${rich(s.math)}</div></div>`).join("")}</div>
+          </details>
+          <div class="row"><button id="newP">Start a new problem</button><button id="reviewP">Review the explanation</button></div>
+        </section>
+        ${surveyCardHtml(S, "How did that go?", "Tell us in about a minute. Your answers decide what gets improved next.")}
+        ${whatsNextHtml()}
+      </div>`));
+    wireWhatsNext();
+    wireSurveyLinks(app);
+    document.getElementById("newP").onclick = () => { S = null; render(); };
+    document.getElementById("reviewP").onclick = () => { S.stage = "explain"; render(); };
+  }
+
+  homeBtn.onclick = () => { S = null; view = null; render(); window.scrollTo(0, 0); };
+  document.getElementById("conceptsBtn").onclick = () => go("concepts");
+  document.getElementById("conceptsBtn").hidden = !EXTRAS;
+  document.getElementById("feedbackBtn").addEventListener("click", e => {
+    const a = e.currentTarget, s = (S && S.id === a.dataset.survey) ? S : lsAll()[a.dataset.survey];
+    if (s) { a.href = surveyUrl(s); markSurveyed(s); }
+  });
+
+  // ---------- boot ----------
+  render();
+  (async () => {
+    try {
+      const [s, d, u] = await Promise.all([claude.use("sample"), claude.use("db"), claude.use("user")]);
+      sample = s; db = d;
+      if (u) { try { uid = await u.id(); } catch {} }
+    } catch {}
+    capsReady = true;
+    if (sample) { try { const lim = await sample.limits(); imgCaps = lim && lim.images ? lim.images : null; } catch { imgCaps = null; } }
+    document.getElementById("signin").hidden = !!sample;
+    applyImgCaps();
+    // refresh the saved-problems list now that storage is connected, unless the student has started typing
+    const inp = document.getElementById("problemInput");
+    if (!S && (!inp || inp.value === firstValue)) render();
+  })();
+})();
+</script>
+
+</body></html>

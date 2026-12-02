@@ -1,0 +1,20 @@
+{
+  "name": "proof-coach",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // the app's page lives in public/
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // one small counter for the daily limits
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }],
+  "vars": {
+    // most the whole app may spend per day, in US dollars
+    "DAILY_CAP_USD": "2",
+    // most AI requests one tester may make per day
+    "PER_TESTER_DAILY": "60"
+  }
+  // Secrets (set with `npx wrangler secret put NAME`, never written here):
+  //   ANTHROPIC_API_KEY  your key from console.anthropic.com
+  //   ACCESS_CODE        the code testers type, e.g. BU2026
+}
